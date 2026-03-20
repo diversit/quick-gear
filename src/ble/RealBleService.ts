@@ -11,8 +11,10 @@ export class RealBleService implements BleService {
   private manager = new BleManager();
   private device: Device | null = null;
   private listeners: Array<(state: ConnectionState) => void> = [];
+  private connectionState: ConnectionState = 'disconnected';
 
   private emit(state: ConnectionState) {
+    this.connectionState = state;
     this.listeners.forEach((cb) => cb(state));
   }
 
@@ -73,7 +75,7 @@ export class RealBleService implements BleService {
 
   onConnectionStateChange(callback: (state: ConnectionState) => void): () => void {
     this.listeners.push(callback);
-    callback(this.device ? 'connected' : 'disconnected');
+    callback(this.connectionState);
     return () => {
       this.listeners = this.listeners.filter((l) => l !== callback);
     };

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { SafeAreaView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
-import { router } from 'expo-router';
+import { Alert, SafeAreaView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useBle } from '../src/ble/BleContext';
 import { buildPowerCommand, buildResistanceCommand } from '../src/ble/ftms';
@@ -15,13 +15,22 @@ export default function HomeScreen() {
   const [activePresetId, setActivePresetId] = useState<number | null>(null);
 
   useEffect(() => {
-    loadPresets().then(setPresets);
     const unsubscribe = ble.onConnectionStateChange(setConnectionState);
     return unsubscribe;
   }, [ble]);
 
+  useFocusEffect(
+    useCallback(() => {
+      loadPresets().then(setPresets);
+    }, []),
+  );
+
   const handleConnect = useCallback(async () => {
-    await ble.connect();
+    try {
+      await ble.connect();
+    } catch (err) {
+      Alert.alert('Verbinding mislukt', err instanceof Error ? err.message : 'Onbekende fout');
+    }
   }, [ble]);
 
   const handleSelectPreset = useCallback(
@@ -31,8 +40,12 @@ export default function HomeScreen() {
         preset.type === 'resistance'
           ? buildResistanceCommand(preset.value)
           : buildPowerCommand(preset.value);
-      await ble.writeCommand(command);
-      setActivePresetId(preset.id);
+      try {
+        await ble.writeCommand(command);
+        setActivePresetId(preset.id);
+      } catch {
+        // Command failed — do not update active preset
+      }
     },
     [ble, connectionState],
   );
@@ -62,7 +75,7 @@ export default function HomeScreen() {
         </Text>
         <TouchableOpacity
           onPress={() => router.push('/settings')}
-          accessibilityLabel="Instellingen"
+          accessibilityLabel={t('settings.title')}
           testID="settings-button"
         >
           <Text className="text-2xl">⚙️</Text>

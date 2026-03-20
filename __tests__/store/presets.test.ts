@@ -35,9 +35,6 @@ describe('loadPresets', () => {
 describe('savePresets', () => {
   it('persists presets as JSON', async () => {
     await savePresets(DEFAULT_PRESETS);
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith(
-      'presets',
-      JSON.stringify(DEFAULT_PRESETS),
-    );
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('presets', JSON.stringify(DEFAULT_PRESETS));
   });
 });

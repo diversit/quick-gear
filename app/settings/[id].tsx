@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SafeAreaView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Switch } from '../../components/ui/switch';
 import { loadPresets, savePresets } from '../../src/store/presets';
@@ -10,8 +10,19 @@ import { Preset, PresetType } from '../../src/types';
 export default function PresetDetailScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const navigation = useNavigation();
   const [preset, setPreset] = useState<Preset | null>(null);
   const [allPresets, setAllPresets] = useState<Preset[]>([]);
+  const presetRef = useRef(preset);
+  const allPresetsRef = useRef(allPresets);
+
+  useEffect(() => {
+    presetRef.current = preset;
+  }, [preset]);
+
+  useEffect(() => {
+    allPresetsRef.current = allPresets;
+  }, [allPresets]);
 
   useEffect(() => {
     loadPresets().then((ps) => {
@@ -20,15 +31,24 @@ export default function PresetDetailScreen() {
     });
   }, [id]);
 
-  const handleBack = useCallback(async () => {
-    if (!preset) {
-      router.back();
-      return;
-    }
-    const updated = allPresets.map((p) => (p.id === preset.id ? preset : p));
-    await savePresets(updated);
+  // Intercept all back navigation (button tap AND swipe-back gesture) to save first
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      const current = presetRef.current;
+      const all = allPresetsRef.current;
+      if (!current) return;
+      e.preventDefault();
+      const updated = all.map((p) => (p.id === current.id ? current : p));
+      savePresets(updated).then(() => {
+        navigation.dispatch(e.data.action);
+      });
+    });
+    return unsubscribe;
+  }, [navigation]);
+
+  const handleBack = useCallback(() => {
     router.back();
-  }, [preset, allPresets]);
+  }, []);
 
   if (!preset) return null;
 

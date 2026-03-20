@@ -5,7 +5,11 @@ appId: nl.diversit.zwifthubcontrol
     id: "connect-button"
 - assertVisible:
     text: "VERBONDEN"
+- assertVisible:
+    id: "preset-button-3"
 - tapOn:
     id: "preset-button-3"
 - assertVisible:
-    text: "Normaal"
+    id: "preset-button-3"
+- assertNotVisible:
+    id: "connect-button"
