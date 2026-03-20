@@ -1,76 +1,96 @@
 import { BleManager, Device, State } from 'react-native-ble-plx';
 import { Buffer } from 'buffer';
 import { BleService } from './BleService';
-import { ConnectionState } from '../types';
+import { BleDevice, ConnectionState } from '../types';
 
-// Full 128-bit UUIDs required by react-native-ble-plx
 const FTMS_SERVICE_UUID = '00001826-0000-1000-8000-00805f9b34fb';
 const CONTROL_POINT_UUID = '00002ad9-0000-1000-8000-00805f9b34fb';
+
+const CONNECT_TIMEOUT_MS = 10_000;
 
 export class RealBleService implements BleService {
   private manager = new BleManager();
   private device: Device | null = null;
   private listeners: Array<(state: ConnectionState) => void> = [];
   private connectionState: ConnectionState = 'disconnected';
+  private scanning = false;
 
   private emit(state: ConnectionState) {
     this.connectionState = state;
     this.listeners.forEach((cb) => cb(state));
   }
 
-  async connect(): Promise<void> {
+  async scan(onDeviceFound: (device: BleDevice) => void): Promise<() => void> {
+    if (this.scanning) return () => {};
+
     const bleState = await this.manager.state();
     if (bleState !== State.PoweredOn) {
       throw new Error('BLUETOOTH_OFF');
     }
 
+    this.scanning = true;
     this.emit('scanning');
 
-    const SCAN_TIMEOUT_MS = 15_000;
+    const seenIds = new Set<string>();
+
+    this.manager.startDeviceScan([FTMS_SERVICE_UUID], null, (error, scannedDevice) => {
+      // Mid-scan BLE error (e.g. adapter turned off) — stop and surface 'disconnected'
+      if (error) {
+        this.manager.stopDeviceScan();
+        this.scanning = false;
+        this.emit('disconnected');
+        return;
+      }
+      if (!scannedDevice || seenIds.has(scannedDevice.id)) return;
+      seenIds.add(scannedDevice.id);
+      onDeviceFound({
+        id: scannedDevice.id,
+        name: scannedDevice.name ?? scannedDevice.id,
+        rssi: scannedDevice.rssi ?? -100,
+      });
+    });
+
+    return () => {
+      if (this.scanning) {
+        this.manager.stopDeviceScan();
+        this.scanning = false;
+        this.emit('disconnected');
+      }
+    };
+  }
+
+  async connectToDevice(deviceId: string): Promise<void> {
+    // Stop any active scan without emitting 'disconnected'
+    if (this.scanning) {
+      this.manager.stopDeviceScan();
+      this.scanning = false;
+    }
+
+    this.emit('connecting');
 
     return new Promise((resolve, reject) => {
-      let settled = false;
-
-      const finish = (err?: unknown) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timeoutId);
-        this.manager.stopDeviceScan();
-        if (err) {
-          this.emit('disconnected');
-          reject(err);
-        }
-      };
-
       const timeoutId = setTimeout(() => {
-        finish(new Error('SCAN_TIMEOUT'));
-      }, SCAN_TIMEOUT_MS);
+        this.emit('disconnected');
+        reject(new Error('CONNECT_TIMEOUT'));
+      }, CONNECT_TIMEOUT_MS);
 
-      this.manager.startDeviceScan([FTMS_SERVICE_UUID], null, async (error, scannedDevice) => {
-        if (settled) return;
-        if (error) {
-          finish(error);
-          return;
-        }
-        if (!scannedDevice) return;
-
-        finish(); // stop scan, clear timeout, mark settled
-        try {
-          this.device = await scannedDevice.connect();
-          await this.device.discoverAllServicesAndCharacteristics();
-
+      this.manager
+        .connectToDevice(deviceId)
+        .then(async (dev) => {
+          clearTimeout(timeoutId);
+          this.device = await dev.discoverAllServicesAndCharacteristics();
           this.device.onDisconnected(() => {
             this.device = null;
             this.emit('disconnected');
           });
-
           this.emit('connected');
           resolve();
-        } catch (err) {
+        })
+        .catch((err) => {
+          clearTimeout(timeoutId);
           this.emit('disconnected');
           reject(err);
-        }
-      });
+        });
     });
   }
 
