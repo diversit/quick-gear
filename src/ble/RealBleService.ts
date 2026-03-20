@@ -21,7 +21,7 @@ export class RealBleService implements BleService {
   async connect(): Promise<void> {
     const bleState = await this.manager.state();
     if (bleState !== State.PoweredOn) {
-      throw new Error('Bluetooth is niet ingeschakeld.');
+      throw new Error('BLUETOOTH_OFF');
     }
 
     this.emit('scanning');
@@ -43,7 +43,7 @@ export class RealBleService implements BleService {
       };
 
       const timeoutId = setTimeout(() => {
-        finish(new Error('Geen Zwift Hub gevonden binnen 15 seconden.'));
+        finish(new Error('SCAN_TIMEOUT'));
       }, SCAN_TIMEOUT_MS);
 
       this.manager.startDeviceScan([FTMS_SERVICE_UUID], null, async (error, scannedDevice) => {
@@ -83,7 +83,7 @@ export class RealBleService implements BleService {
   }
 
   async writeCommand(command: Uint8Array): Promise<void> {
-    if (!this.device) throw new Error('Not connected');
+    if (!this.device) throw new Error('NOT_CONNECTED');
     const base64 = Buffer.from(command).toString('base64');
     await this.device.writeCharacteristicWithResponseForService(
       FTMS_SERVICE_UUID,
