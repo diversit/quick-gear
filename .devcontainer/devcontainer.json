@@ -8,11 +8,11 @@
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
   "mounts": [
     // Claude Code authentication — requires ~/.claude.json to exist on host (authenticate on Mac first)
-    "source=${localEnv:HOME}/.claude.json,target=/root/.claude.json,type=bind,consistency=cached",
+    "source=${localEnv:HOME}/.claude.json,target=/home/dev/.claude.json,type=bind,consistency=cached",
     // Claude Code settings and memory
-    "source=${localEnv:HOME}/.claude,target=/root/.claude,type=bind,consistency=cached"
+    "source=${localEnv:HOME}/.claude,target=/home/dev/.claude,type=bind,consistency=cached"
   ],
-  "remoteUser": "root",
+  "remoteUser": "dev",
   "postCreateCommand": "npm install",
   "customizations": {
     "vscode": {

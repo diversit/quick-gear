@@ -13,8 +13,8 @@ fi
 echo "Starting dev container..."
 docker run -it --rm \
   -v "$SCRIPT_DIR":/workspace \
-  -v "$HOME/.claude.json":/root/.claude.json \
-  -v "$HOME/.claude":/root/.claude \
+  -v "$HOME/.claude.json":/home/dev/.claude.json \
+  -v "$HOME/.claude":/home/dev/.claude \
   -w /workspace \
   "$IMAGE" \
   bash
