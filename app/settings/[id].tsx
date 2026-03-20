@@ -60,7 +60,9 @@ export default function PresetDetailScreen() {
 
         {/* Type toggle using React Native Reusables Switch */}
         <View className="flex-row items-center gap-3">
-          <Text className={`text-base font-semibold ${!isResistance ? 'text-slate-500' : 'text-slate-200'}`}>
+          <Text
+            className={`text-base font-semibold ${!isResistance ? 'text-slate-500' : 'text-slate-200'}`}
+          >
             {t('settings.presetTypes.resistance')}
           </Text>
           <Switch
@@ -74,7 +76,9 @@ export default function PresetDetailScreen() {
             }
             testID="type-switch"
           />
-          <Text className={`text-base font-semibold ${isResistance ? 'text-slate-500' : 'text-slate-200'}`}>
+          <Text
+            className={`text-base font-semibold ${isResistance ? 'text-slate-500' : 'text-slate-200'}`}
+          >
             {t('settings.presetTypes.power')}
           </Text>
         </View>
