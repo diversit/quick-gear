@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "ZwiftHub Control",
+    "slug": "zwifthub-control",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "zwifthub",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "nl.diversit.zwifthubcontrol",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
+        "NSBluetoothPeripheralUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
+        "UIBackgroundModes": ["bluetooth-central"]
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": ["central"],
+          "bluetoothAlwaysPermission": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
