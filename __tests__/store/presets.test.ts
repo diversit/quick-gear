@@ -3,7 +3,12 @@ import { loadPresets, savePresets } from '../../src/store/presets';
 import { DEFAULT_PRESETS } from '../../src/store/defaults';
 import { Preset } from '../../src/types';
 
-// AsyncStorage is auto-mocked by jest-expo
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+  removeItem: jest.fn(),
+  clear: jest.fn(),
+}));
 beforeEach(() => {
   jest.clearAllMocks();
 });
