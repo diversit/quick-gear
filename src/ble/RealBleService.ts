@@ -26,16 +26,35 @@ export class RealBleService implements BleService {
 
     this.emit('scanning');
 
+    const SCAN_TIMEOUT_MS = 15_000;
+
     return new Promise((resolve, reject) => {
-      this.manager.startDeviceScan([FTMS_SERVICE_UUID], null, async (error, scannedDevice) => {
-        if (error) {
+      let settled = false;
+
+      const finish = (err?: unknown) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        this.manager.stopDeviceScan();
+        if (err) {
           this.emit('disconnected');
-          reject(error);
+          reject(err);
+        }
+      };
+
+      const timeoutId = setTimeout(() => {
+        finish(new Error('Geen Zwift Hub gevonden binnen 15 seconden.'));
+      }, SCAN_TIMEOUT_MS);
+
+      this.manager.startDeviceScan([FTMS_SERVICE_UUID], null, async (error, scannedDevice) => {
+        if (settled) return;
+        if (error) {
+          finish(error);
           return;
         }
         if (!scannedDevice) return;
 
-        this.manager.stopDeviceScan();
+        finish(); // stop scan, clear timeout, mark settled
         try {
           this.device = await scannedDevice.connect();
           await this.device.discoverAllServicesAndCharacteristics();
