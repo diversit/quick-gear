@@ -21,6 +21,9 @@ The Zwift Hub indoor trainer cannot be controlled by Apple Fitness+. The only wo
 | Navigation | `expo-router` | File-based routing, simple for 3 screens |
 | Persistence | `@react-native-async-storage/async-storage` | Preset config stored locally on device |
 | Build | Xcode 15 (local, Ventura compatible) | Required for iOS development build |
+| i18n | `i18next` + `react-i18next` + `expo-localization` | All UI strings externalised; Dutch as initial locale |
+| Unit tests | `jest` + `@testing-library/react-native` | FTMS encoding logic, preset storage |
+| E2E tests | Maestro | UI flow tests with mocked BLE layer |
 
 > **Note:** Electron was explicitly ruled out — it targets desktop (macOS/Windows/Linux) and has no access to iOS BLE APIs.
 
@@ -121,6 +124,50 @@ interface Preset {
 ```
 
 Stored as JSON in AsyncStorage under key `presets`.
+
+---
+
+## Internationalisation (i18n)
+
+All user-visible strings are externalised via `i18next`. No hardcoded text in components.
+
+**Structure:**
+- `src/i18n/nl.ts` — Dutch translations (initial locale)
+- `src/i18n/index.ts` — i18next initialisation with `expo-localization` for device locale detection
+- Components use the `useTranslation` hook: `const { t } = useTranslation()`
+
+**Scope:** all screen labels, button text, status messages, and setting labels. Preset names are user-defined and are not translated.
+
+---
+
+## Testing
+
+### Unit Tests (Jest + React Native Testing Library)
+
+Cover logic that is independent of hardware:
+
+| Test | What it verifies |
+|---|---|
+| FTMS encoding | `resistance(50)` → wire value `500`; `resistance(0)` → `0`; `resistance(100)` → `1000` |
+| FTMS encoding | `power(200)` → correct opcode `0x05` + little-endian uint16 |
+| Preset storage | Save + retrieve presets via AsyncStorage mock |
+| Preset defaults | First-run returns 5 default presets with correct values |
+
+### E2E Tests (Maestro)
+
+UI flows tested on iOS simulator with the real BLE layer replaced by a `MockBleService`.
+
+**Architecture:** `BleService` is a TypeScript interface. The app uses the real implementation in production and the mock in Maestro runs (injected via an Expo build flag).
+
+| Flow | Steps |
+|---|---|
+| Connect | Launch app → tap "Verbinden" → mock reports connected → header shows ● VERBONDEN |
+| Select preset | Connected state → tap "Normaal" → button shows active state |
+| Disconnect | Connected → mock reports disconnect → buttons become disabled |
+| Open settings | Tap gear icon → settings list shows 5 presets |
+| Edit preset | Tap preset in settings → change name → navigate back → list reflects new name |
+
+**BLE hardware testing** (manual only): actual FTMS commands to a physical Zwift Hub are verified manually before first use. This cannot be automated without the physical device.
 
 ---
 
