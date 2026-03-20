@@ -4,9 +4,11 @@
 
 **Goal:** Build a standalone iPhone app in Expo/TypeScript that connects to the Zwift Hub via BLE (FTMS) and lets the user switch between 5 configurable resistance presets with large, easy-to-tap buttons.
 
-**Architecture:** A React Native (Expo managed workflow) app with three screens (Home, Settings list, Preset detail). The BLE layer is hidden behind a `BleService` interface so the real CoreBluetooth implementation and a `MockBleService` (used in Maestro e2e tests) are interchangeable. All user-visible strings go through `i18next`.
+**Architecture:** A React Native (Expo managed workflow) app with three screens (Home, Settings list, Preset detail). The BLE layer is hidden behind a `BleService` interface so the real CoreBluetooth implementation and a `MockBleService` (used in Maestro e2e tests) are interchangeable. All user-visible strings go through `i18next`. Styling uses NativeWind (Tailwind utility classes in React Native). UI primitives use React Native Reusables (Radix-UI-inspired headless components).
 
-**Tech Stack:** Expo SDK 51+, TypeScript, `react-native-ble-plx`, `expo-router`, `@react-native-async-storage/async-storage`, `i18next` + `react-i18next` + `expo-localization`, Jest + `@testing-library/react-native`, Maestro (e2e).
+**Tech Stack:** Expo SDK 51+, TypeScript, `react-native-ble-plx`, `expo-router`, `@react-native-async-storage/async-storage`, `i18next` + `react-i18next` + `expo-localization`, NativeWind v4 + Tailwind CSS v3, React Native Reusables, Jest + `@testing-library/react-native`, Maestro (e2e), Prettier.
+
+> **Note:** Standard Radix UI and Tailwind CSS are web-only. NativeWind and React Native Reusables are the React Native equivalents with the same developer experience.
 
 ---
 
@@ -21,6 +23,11 @@ zwifthub-control/
 │       ├── _layout.tsx              # Settings stack layout
 │       ├── index.tsx                # Screen 2: Preset list
 │       └── [id].tsx                 # Screen 3: Preset detail editor
+├── components/
+│   └── ui/
+│       └── switch.tsx               # React Native Reusables Switch component
+├── lib/
+│   └── utils.ts                     # cn() helper from React Native Reusables
 ├── src/
 │   ├── types.ts                     # Shared types: Preset, PresetType, ConnectionState
 │   ├── ble/
@@ -40,12 +47,17 @@ zwifthub-control/
 │   │   └── ftms.test.ts             # Unit tests: FTMS byte encoding
 │   └── store/
 │       └── presets.test.ts          # Unit tests: load/save/defaults
-└── .maestro/
-    ├── connect.yaml
-    ├── select-preset.yaml
-    ├── disconnect.yaml
-    ├── open-settings.yaml
-    └── edit-preset.yaml
+├── .maestro/
+│   ├── connect.yaml
+│   ├── select-preset.yaml
+│   ├── disconnect.yaml
+│   ├── open-settings.yaml
+│   └── edit-preset.yaml
+├── global.css                       # Tailwind entry point for NativeWind
+├── tailwind.config.js               # NativeWind/Tailwind configuration
+├── metro.config.js                  # Metro bundler with NativeWind preset
+├── nativewind-env.d.ts              # TypeScript types for className prop
+└── .prettierrc                      # Prettier configuration
 ```
 
 ---
@@ -54,7 +66,7 @@ zwifthub-control/
 
 **Files:**
 - Create: `package.json`, `app.json`, `tsconfig.json`, `babel.config.js` (via Expo init)
-- Modify: `app.json` (BLE permissions)
+- Modify: `app.json` (BLE permissions + expo-router)
 - Modify: `.gitignore`
 
 - [ ] **Step 1: Initialise Expo project in the existing repo**
@@ -64,7 +76,7 @@ zwifthub-control/
 npx create-expo-app@latest . --template blank-typescript
 ```
 
-When prompted about overwriting `.gitignore`, choose to keep existing. If it errors on non-empty dir, run instead:
+When prompted about overwriting `.gitignore`, keep existing. If it errors on non-empty dir:
 ```bash
 npx create-expo-app@latest tmp-expo --template blank-typescript
 cp -r tmp-expo/. .
@@ -74,14 +86,35 @@ rm -rf tmp-expo
 - [ ] **Step 2: Install all dependencies**
 
 ```bash
-npx expo install react-native-ble-plx expo-router @react-native-async-storage/async-storage expo-localization expo-dev-client @react-native-community/slider
-npm install i18next react-i18next buffer
-npm install --save-dev jest @testing-library/react-native @types/jest jest-expo
+npx expo install \
+  react-native-ble-plx \
+  expo-router \
+  @react-native-async-storage/async-storage \
+  expo-localization \
+  expo-dev-client \
+  @react-native-community/slider
+
+npm install \
+  nativewind@^4.0.0 \
+  i18next \
+  react-i18next \
+  buffer \
+  class-variance-authority \
+  clsx \
+  tailwind-merge
+
+npm install --save-dev \
+  tailwindcss@^3.3.0 \
+  jest \
+  @testing-library/react-native \
+  @types/jest \
+  jest-expo \
+  prettier
 ```
 
-- [ ] **Step 3: Configure app.json for BLE permissions and expo-router**
+- [ ] **Step 3: Configure app.json**
 
-Replace the contents of `app.json` with:
+Replace `app.json`:
 
 ```json
 {
@@ -127,12 +160,15 @@ Add to `package.json`:
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|react-native-ble-plx)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|react-native-ble-plx|nativewind)"
     ]
   },
   "scripts": {
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,css,md}\""
   }
 }
 ```
@@ -153,23 +189,208 @@ android/
 *.mobileprovision
 ```
 
-- [ ] **Step 6: Verify setup compiles**
+- [ ] **Step 6: Verify TypeScript compiles**
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 ```
-Expected: no errors (or only "cannot find module" errors for files not yet created — those are fine).
+Expected: no errors (or only "cannot find module" for files not yet created — fine at this stage).
 
 - [ ] **Step 7: Commit**
 
 ```bash
 git add -A
-git commit -m "feat: initialise Expo project with dependencies"
+git commit -m "feat: initialise Expo project with all dependencies"
 ```
 
 ---
 
-## Task 2: Shared Types
+## Task 2: Prettier Configuration
+
+**Files:**
+- Create: `.prettierrc`
+- Create: `.prettierignore`
+
+- [ ] **Step 1: Create `.prettierrc`**
+
+```json
+{
+  "semi": true,
+  "singleQuote": true,
+  "printWidth": 100,
+  "trailingComma": "all",
+  "tabWidth": 2
+}
+```
+
+- [ ] **Step 2: Create `.prettierignore`**
+
+```
+node_modules/
+.expo/
+dist/
+ios/
+android/
+.superpowers/
+```
+
+- [ ] **Step 3: Run formatter on existing files**
+
+```bash
+npm run format
+```
+Expected: formats `app.json`, `package.json`, etc. — no errors.
+
+- [ ] **Step 4: Verify format check passes**
+
+```bash
+npm run format:check
+```
+Expected: all files pass.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add .prettierrc .prettierignore
+git commit -m "chore: add Prettier configuration and scripts"
+```
+
+---
+
+## Task 3: NativeWind Configuration
+
+**Files:**
+- Create: `tailwind.config.js`
+- Create: `global.css`
+- Create: `metro.config.js`
+- Modify: `babel.config.js`
+- Create: `nativewind-env.d.ts`
+
+- [ ] **Step 1: Create `tailwind.config.js`**
+
+```js
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class',
+  content: [
+    './app/**/*.{ts,tsx}',
+    './src/**/*.{ts,tsx}',
+    './components/**/*.{ts,tsx}',
+  ],
+  presets: [require('nativewind/preset')],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+```
+
+- [ ] **Step 2: Create `global.css`**
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
+- [ ] **Step 3: Create `metro.config.js`**
+
+```js
+const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
+
+const config = getDefaultConfig(__dirname);
+module.exports = withNativeWind(config, { input: './global.css' });
+```
+
+- [ ] **Step 4: Update `babel.config.js`**
+
+Replace the contents:
+
+```js
+module.exports = function (api) {
+  api.cache(true);
+  return {
+    presets: [
+      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
+      'nativewind/babel',
+    ],
+  };
+};
+```
+
+- [ ] **Step 5: Create `nativewind-env.d.ts`**
+
+```typescript
+/// <reference types="nativewind/types" />
+```
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add tailwind.config.js global.css metro.config.js babel.config.js nativewind-env.d.ts
+git commit -m "feat: configure NativeWind v4 with Tailwind CSS v3"
+```
+
+---
+
+## Task 4: React Native Reusables Setup
+
+**Files:**
+- Create: `lib/utils.ts`
+- Create: `components/ui/switch.tsx`
+
+- [ ] **Step 1: Initialise React Native Reusables**
+
+```bash
+npx @react-native-reusables/cli@latest init
+```
+
+This creates `lib/utils.ts` with the `cn()` helper. Accept all prompts.
+
+- [ ] **Step 2: Add the Switch component**
+
+```bash
+npx @react-native-reusables/cli@latest add switch
+```
+
+This creates `components/ui/switch.tsx`.
+
+- [ ] **Step 3: Verify `lib/utils.ts` exists and contains `cn()`**
+
+The file should look like:
+```typescript
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+```
+
+If it doesn't (CLI version differences), create it manually with the content above.
+
+- [ ] **Step 4: Run format check**
+
+```bash
+npm run format:check
+```
+
+If it fails (generated files don't match Prettier config), run:
+```bash
+npm run format
+```
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add lib/ components/
+git commit -m "feat: add React Native Reusables with Switch component"
+```
+
+---
+
+## Task 5: Shared Types
 
 **Files:**
 - Create: `src/types.ts`
@@ -182,10 +403,10 @@ export type PresetType = 'resistance' | 'power';
 export type ConnectionState = 'disconnected' | 'scanning' | 'connected';
 
 export interface Preset {
-  id: number;        // 1–5
+  id: number; // 1–5
   name: string;
   type: PresetType;
-  value: number;     // 0–100 for resistance; 50–500 for power (watts)
+  value: number; // 0–100 for resistance; 50–500 for power (watts)
 }
 ```
 
@@ -198,7 +419,7 @@ git commit -m "feat: add shared types"
 
 ---
 
-## Task 3: i18n Setup
+## Task 6: i18n Setup
 
 **Files:**
 - Create: `src/i18n/nl.ts`
@@ -231,10 +452,6 @@ const nl = {
     namePlaceholder: 'Naam',
     resistanceLabel: 'Weerstand',
     powerLabel: 'Vermogen',
-    sliderResistanceMin: '0',
-    sliderResistanceMax: '100',
-    sliderPowerMin: '50',
-    sliderPowerMax: '500',
   },
 } as const;
 
@@ -249,14 +466,12 @@ import { initReactI18next } from 'react-i18next';
 import * as Localization from 'expo-localization';
 import nl from './nl';
 
-i18n
-  .use(initReactI18next)
-  .init({
-    resources: { nl: { translation: nl } },
-    lng: Localization.getLocales()[0]?.languageCode ?? 'nl',
-    fallbackLng: 'nl',
-    interpolation: { escapeValue: false },
-  });
+i18n.use(initReactI18next).init({
+  resources: { nl: { translation: nl } },
+  lng: Localization.getLocales()[0]?.languageCode ?? 'nl',
+  fallbackLng: 'nl',
+  interpolation: { escapeValue: false },
+});
 
 export default i18n;
 ```
@@ -270,7 +485,7 @@ git commit -m "feat: add i18n with Dutch translations"
 
 ---
 
-## Task 4: FTMS Encoding (TDD)
+## Task 7: FTMS Encoding (TDD)
 
 **Files:**
 - Create: `__tests__/ble/ftms.test.ts`
@@ -286,23 +501,23 @@ import { buildResistanceCommand, buildPowerCommand } from '../../src/ble/ftms';
 describe('buildResistanceCommand', () => {
   it('encodes 0% as wire value 0', () => {
     const cmd = buildResistanceCommand(0);
-    expect(cmd[0]).toBe(0x04);       // opcode
-    expect(cmd[1]).toBe(0x00);       // low byte of 0
-    expect(cmd[2]).toBe(0x00);       // high byte of 0
+    expect(cmd[0]).toBe(0x04); // opcode
+    expect(cmd[1]).toBe(0x00); // low byte of 0
+    expect(cmd[2]).toBe(0x00); // high byte of 0
   });
 
   it('encodes 50% as wire value 500 (0x01F4)', () => {
     const cmd = buildResistanceCommand(50);
     expect(cmd[0]).toBe(0x04);
-    expect(cmd[1]).toBe(0xf4);       // 500 & 0xff
-    expect(cmd[2]).toBe(0x01);       // 500 >> 8
+    expect(cmd[1]).toBe(0xf4); // 500 & 0xff
+    expect(cmd[2]).toBe(0x01); // 500 >> 8
   });
 
   it('encodes 100% as wire value 1000 (0x03E8)', () => {
     const cmd = buildResistanceCommand(100);
     expect(cmd[0]).toBe(0x04);
-    expect(cmd[1]).toBe(0xe8);       // 1000 & 0xff
-    expect(cmd[2]).toBe(0x03);       // 1000 >> 8
+    expect(cmd[1]).toBe(0xe8); // 1000 & 0xff
+    expect(cmd[2]).toBe(0x03); // 1000 >> 8
   });
 
   it('returns a 3-byte Uint8Array', () => {
@@ -313,16 +528,16 @@ describe('buildResistanceCommand', () => {
 describe('buildPowerCommand', () => {
   it('encodes 200W correctly', () => {
     const cmd = buildPowerCommand(200);
-    expect(cmd[0]).toBe(0x05);       // opcode
-    expect(cmd[1]).toBe(0xc8);       // 200 & 0xff
-    expect(cmd[2]).toBe(0x00);       // 200 >> 8
+    expect(cmd[0]).toBe(0x05); // opcode
+    expect(cmd[1]).toBe(0xc8); // 200 & 0xff
+    expect(cmd[2]).toBe(0x00); // 200 >> 8
   });
 
   it('encodes 500W correctly', () => {
     const cmd = buildPowerCommand(500);
     expect(cmd[0]).toBe(0x05);
-    expect(cmd[1]).toBe(0xf4);       // 500 & 0xff
-    expect(cmd[2]).toBe(0x01);       // 500 >> 8
+    expect(cmd[1]).toBe(0xf4); // 500 & 0xff
+    expect(cmd[2]).toBe(0x01); // 500 >> 8
   });
 
   it('returns a 3-byte Uint8Array', () => {
@@ -343,16 +558,12 @@ Expected: `Cannot find module '../../src/ble/ftms'`
 ```typescript
 /**
  * Builds the FTMS Control Point byte sequence for Set Target Resistance Level (opcode 0x04).
- * @param resistancePercent - 0 to 100 (the app's internal scale)
+ * @param resistancePercent - 0 to 100 (app's internal scale)
  * Wire format: uint16 little-endian in units of 0.1%, so multiply by 10.
  */
 export function buildResistanceCommand(resistancePercent: number): Uint8Array {
   const wireValue = Math.round(resistancePercent * 10); // 0–1000
-  return new Uint8Array([
-    0x04,
-    wireValue & 0xff,
-    (wireValue >> 8) & 0xff,
-  ]);
+  return new Uint8Array([0x04, wireValue & 0xff, (wireValue >> 8) & 0xff]);
 }
 
 /**
@@ -361,11 +572,7 @@ export function buildResistanceCommand(resistancePercent: number): Uint8Array {
  * Wire format: int16 little-endian in watts.
  */
 export function buildPowerCommand(watts: number): Uint8Array {
-  return new Uint8Array([
-    0x05,
-    watts & 0xff,
-    (watts >> 8) & 0xff,
-  ]);
+  return new Uint8Array([0x05, watts & 0xff, (watts >> 8) & 0xff]);
 }
 ```
 
@@ -385,7 +592,7 @@ git commit -m "feat: FTMS command encoding with unit tests"
 
 ---
 
-## Task 5: Preset Storage (TDD)
+## Task 8: Preset Storage (TDD)
 
 **Files:**
 - Create: `src/store/defaults.ts`
@@ -399,10 +606,10 @@ import { Preset } from '../types';
 
 export const DEFAULT_PRESETS: Preset[] = [
   { id: 1, name: 'Heel makkelijk', type: 'resistance', value: 20 },
-  { id: 2, name: 'Makkelijk',      type: 'resistance', value: 35 },
-  { id: 3, name: 'Normaal',        type: 'resistance', value: 50 },
-  { id: 4, name: 'Zwaar',          type: 'resistance', value: 65 },
-  { id: 5, name: 'Zwaarder',       type: 'resistance', value: 80 },
+  { id: 2, name: 'Makkelijk', type: 'resistance', value: 35 },
+  { id: 3, name: 'Normaal', type: 'resistance', value: 50 },
+  { id: 4, name: 'Zwaar', type: 'resistance', value: 65 },
+  { id: 5, name: 'Zwaarder', type: 'resistance', value: 80 },
 ];
 ```
 
@@ -445,7 +652,7 @@ describe('savePresets', () => {
     await savePresets(DEFAULT_PRESETS);
     expect(AsyncStorage.setItem).toHaveBeenCalledWith(
       'presets',
-      JSON.stringify(DEFAULT_PRESETS)
+      JSON.stringify(DEFAULT_PRESETS),
     );
   });
 });
@@ -494,7 +701,7 @@ git commit -m "feat: preset storage with AsyncStorage and unit tests"
 
 ---
 
-## Task 6: BleService Interface, MockBleService, and Context
+## Task 9: BleService Interface, MockBleService, and Context
 
 **Files:**
 - Create: `src/ble/BleService.ts`
@@ -520,9 +727,7 @@ export interface BleService {
    * Subscribe to connection state changes.
    * Returns an unsubscribe function.
    */
-  onConnectionStateChange(
-    callback: (state: ConnectionState) => void
-  ): () => void;
+  onConnectionStateChange(callback: (state: ConnectionState) => void): () => void;
 }
 ```
 
@@ -536,7 +741,6 @@ export class MockBleService implements BleService {
   private listeners: Array<(state: ConnectionState) => void> = [];
   private state: ConnectionState = 'disconnected';
 
-  /** Call this from Maestro flows or tests to simulate state changes. */
   simulateConnectionState(state: ConnectionState): void {
     this.state = state;
     this.listeners.forEach((cb) => cb(state));
@@ -553,12 +757,11 @@ export class MockBleService implements BleService {
   }
 
   async writeCommand(_command: Uint8Array): Promise<void> {
-    // No-op in mock — command is accepted silently
+    // No-op in mock
   }
 
   onConnectionStateChange(callback: (state: ConnectionState) => void): () => void {
     this.listeners.push(callback);
-    // Immediately emit current state so subscribers get initial value
     callback(this.state);
     return () => {
       this.listeners = this.listeners.filter((l) => l !== callback);
@@ -585,16 +788,13 @@ export function useBle(): BleService {
 export const BleProvider: React.FC<{
   service: BleService;
   children: React.ReactNode;
-}> = ({ service, children }) => (
-  <BleContext.Provider value={service}>{children}</BleContext.Provider>
-);
+}> = ({ service, children }) => <BleContext.Provider value={service}>{children}</BleContext.Provider>;
 
-/** Resolve which service to use based on build-time env var. */
 export function createBleService(): BleService {
   if (process.env.EXPO_PUBLIC_USE_MOCK_BLE === 'true') {
     return new MockBleService();
   }
-  // RealBleService imported lazily to avoid crashing in simulator/mock builds
+  // Lazy import avoids crashing in simulator/mock builds
   const { RealBleService } = require('./RealBleService');
   return new RealBleService();
 }
@@ -603,13 +803,13 @@ export function createBleService(): BleService {
 - [ ] **Step 4: Commit**
 
 ```bash
-git add src/ble/BleService.ts src/ble/MockBleService.ts src/ble/BleContext.tsx
+git add src/ble/
 git commit -m "feat: BleService interface, MockBleService, and context provider"
 ```
 
 ---
 
-## Task 7: App Navigation Skeleton
+## Task 10: App Navigation Skeleton
 
 **Files:**
 - Create: `app/_layout.tsx`
@@ -617,11 +817,21 @@ git commit -m "feat: BleService interface, MockBleService, and context provider"
 - Create: `app/settings/_layout.tsx`
 - Create: `app/settings/index.tsx` (stub)
 - Create: `app/settings/[id].tsx` (stub)
+- Create: `src/shim.ts`
 
-- [ ] **Step 1: Create `app/_layout.tsx`**
+- [ ] **Step 1: Create `src/shim.ts` (Buffer polyfill)**
 
 ```typescript
-import '../src/i18n'; // initialise i18n before any component renders
+import { Buffer } from 'buffer';
+global.Buffer = Buffer;
+```
+
+- [ ] **Step 2: Create `app/_layout.tsx`**
+
+```typescript
+import '../src/shim';
+import '../global.css';
+import '../src/i18n';
 import React from 'react';
 import { Stack } from 'expo-router';
 import { BleProvider, createBleService } from '../src/ble/BleContext';
@@ -637,7 +847,7 @@ export default function RootLayout() {
 }
 ```
 
-- [ ] **Step 2: Create `app/index.tsx` (stub)**
+- [ ] **Step 3: Create `app/index.tsx` (stub)**
 
 ```typescript
 import React from 'react';
@@ -645,14 +855,14 @@ import { View, Text } from 'react-native';
 
 export default function HomeScreen() {
   return (
-    <View style={{ flex: 1, backgroundColor: '#0f0f1a' }}>
-      <Text style={{ color: '#fff' }}>Home</Text>
+    <View className="flex-1 bg-[#0f0f1a]">
+      <Text className="text-white">Home</Text>
     </View>
   );
 }
 ```
 
-- [ ] **Step 3: Create `app/settings/_layout.tsx`**
+- [ ] **Step 4: Create `app/settings/_layout.tsx`**
 
 ```typescript
 import React from 'react';
@@ -663,7 +873,7 @@ export default function SettingsLayout() {
 }
 ```
 
-- [ ] **Step 4: Create `app/settings/index.tsx` (stub)**
+- [ ] **Step 5: Create `app/settings/index.tsx` (stub)**
 
 ```typescript
 import React from 'react';
@@ -671,14 +881,14 @@ import { View, Text } from 'react-native';
 
 export default function SettingsScreen() {
   return (
-    <View style={{ flex: 1, backgroundColor: '#0f0f1a' }}>
-      <Text style={{ color: '#fff' }}>Settings</Text>
+    <View className="flex-1 bg-[#0f0f1a]">
+      <Text className="text-white">Settings</Text>
     </View>
   );
 }
 ```
 
-- [ ] **Step 5: Create `app/settings/[id].tsx` (stub)**
+- [ ] **Step 6: Create `app/settings/[id].tsx` (stub)**
 
 ```typescript
 import React from 'react';
@@ -688,30 +898,30 @@ import { useLocalSearchParams } from 'expo-router';
 export default function PresetDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
-    <View style={{ flex: 1, backgroundColor: '#0f0f1a' }}>
-      <Text style={{ color: '#fff' }}>Preset {id}</Text>
+    <View className="flex-1 bg-[#0f0f1a]">
+      <Text className="text-white">Preset {id}</Text>
     </View>
   );
 }
 ```
 
-- [ ] **Step 6: Verify the app starts without errors**
+- [ ] **Step 7: Verify the app starts without errors**
 
 ```bash
-npx expo start
+EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start
 ```
-Open on simulator. Expected: white/dark screen showing "Home". No red error overlay.
+Open on simulator. Expected: dark screen showing "Home" with no red error overlay.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 8: Commit**
 
 ```bash
-git add app/
+git add app/ src/shim.ts
 git commit -m "feat: app navigation skeleton with BleProvider and i18n init"
 ```
 
 ---
 
-## Task 8: Home Screen — Connection UI
+## Task 11: Home Screen
 
 **Files:**
 - Modify: `app/index.tsx`
@@ -721,20 +931,13 @@ git commit -m "feat: app navigation skeleton with BleProvider and i18n init"
 Replace `app/index.tsx`:
 
 ```typescript
-import React, { useEffect, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-} from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { SafeAreaView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useBle } from '../src/ble/BleContext';
-import { loadPresets, savePresets } from '../src/store/presets';
-import { buildResistanceCommand, buildPowerCommand } from '../src/ble/ftms';
+import { buildPowerCommand, buildResistanceCommand } from '../src/ble/ftms';
+import { loadPresets } from '../src/store/presets';
 import { ConnectionState, Preset } from '../src/types';
 
 export default function HomeScreen() {
@@ -754,56 +957,64 @@ export default function HomeScreen() {
     await ble.connect();
   }, [ble]);
 
-  const handleSelectPreset = useCallback(async (preset: Preset) => {
-    if (connectionState !== 'connected') return;
-    const command =
-      preset.type === 'resistance'
-        ? buildResistanceCommand(preset.value)
-        : buildPowerCommand(preset.value);
-    await ble.writeCommand(command);
-    setActivePresetId(preset.id);
-  }, [ble, connectionState]);
+  const handleSelectPreset = useCallback(
+    async (preset: Preset) => {
+      if (connectionState !== 'connected') return;
+      const command =
+        preset.type === 'resistance'
+          ? buildResistanceCommand(preset.value)
+          : buildPowerCommand(preset.value);
+      await ble.writeCommand(command);
+      setActivePresetId(preset.id);
+    },
+    [ble, connectionState],
+  );
 
   const statusLabel =
     connectionState === 'connected'
       ? `● ${t('home.status.connected')} · ${t('home.deviceName')}`
       : connectionState === 'scanning'
-      ? t('home.status.scanning')
-      : t('home.status.disconnected');
+        ? t('home.status.scanning')
+        : t('home.status.disconnected');
 
   const statusColor =
-    connectionState === 'connected' ? '#4ade80' :
-    connectionState === 'scanning'  ? '#facc15' : '#ef4444';
+    connectionState === 'connected'
+      ? '#4ade80'
+      : connectionState === 'scanning'
+        ? '#facc15'
+        : '#ef4444';
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-[#0f0f1a]">
       <StatusBar barStyle="light-content" />
 
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
+      <View className="flex-row justify-between items-center px-5 py-3">
+        <Text className="text-sm font-semibold" style={{ color: statusColor }}>
+          {statusLabel}
+        </Text>
         <TouchableOpacity
           onPress={() => router.push('/settings')}
           accessibilityLabel="Instellingen"
           testID="settings-button"
         >
-          <Text style={styles.gearIcon}>⚙️</Text>
+          <Text className="text-2xl">⚙️</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Content */}
+      {/* Disconnected: show connect button */}
       {connectionState === 'disconnected' ? (
-        <View style={styles.centeredContent}>
+        <View className="flex-1 justify-center items-center">
           <TouchableOpacity
-            style={styles.connectButton}
+            className="bg-blue-700 py-5 px-16 rounded-2xl"
             onPress={handleConnect}
             testID="connect-button"
           >
-            <Text style={styles.connectButtonText}>{t('home.connectButton')}</Text>
+            <Text className="text-white text-xl font-extrabold">{t('home.connectButton')}</Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.presetsContainer}>
+        <View className="flex-1 px-4 pb-4 gap-2">
           {presets.map((preset) => {
             const isActive = preset.id === activePresetId;
             const valueLabel =
@@ -813,43 +1024,41 @@ export default function HomeScreen() {
             return (
               <TouchableOpacity
                 key={preset.id}
-                style={[styles.presetButton, isActive && styles.presetButtonActive]}
+                className={`flex-1 rounded-2xl justify-center items-center border ${
+                  isActive ? 'bg-blue-700 border-blue-500' : 'bg-[#1e2a3a] border-[#2d3a4a]'
+                }`}
                 onPress={() => handleSelectPreset(preset)}
                 disabled={connectionState !== 'connected'}
                 testID={`preset-button-${preset.id}`}
                 accessibilityLabel={preset.name}
               >
-                <Text style={[styles.presetName, isActive && styles.presetNameActive]}>
+                <Text
+                  className={`text-xl font-extrabold ${isActive ? 'text-white' : 'text-slate-200'}`}
+                >
                   {preset.name}
                 </Text>
-                <Text style={[styles.presetValue, isActive && styles.presetValueActive]}>
+                <Text className={`text-sm mt-1 ${isActive ? 'text-blue-200' : 'text-slate-500'}`}>
                   {valueLabel}
                 </Text>
               </TouchableOpacity>
             );
           })}
+
+          {/* Force disconnect button — only visible in mock builds for Maestro testing */}
+          {process.env.EXPO_PUBLIC_USE_MOCK_BLE === 'true' && (
+            <TouchableOpacity
+              className="py-3 items-center"
+              onPress={() => ble.disconnect()}
+              testID="force-disconnect-button"
+            >
+              <Text className="text-slate-600 text-xs">Force Disconnect (test)</Text>
+            </TouchableOpacity>
+          )}
         </View>
       )}
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container:          { flex: 1, backgroundColor: '#0f0f1a' },
-  header:             { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12 },
-  statusText:         { fontSize: 13, fontWeight: '600' },
-  gearIcon:           { fontSize: 22 },
-  centeredContent:    { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  connectButton:      { backgroundColor: '#1d4ed8', paddingVertical: 20, paddingHorizontal: 60, borderRadius: 16 },
-  connectButtonText:  { color: '#fff', fontSize: 20, fontWeight: '800' },
-  presetsContainer:   { flex: 1, paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
-  presetButton:       { flex: 1, backgroundColor: '#1e2a3a', borderWidth: 1, borderColor: '#2d3a4a', borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
-  presetButtonActive: { backgroundColor: '#1d4ed8', borderColor: '#3b82f6' },
-  presetName:         { color: '#e2e8f0', fontSize: 20, fontWeight: '800' },
-  presetNameActive:   { color: '#fff' },
-  presetValue:        { color: '#64748b', fontSize: 14, marginTop: 4 },
-  presetValueActive:  { color: '#bfdbfe' },
-});
 ```
 
 - [ ] **Step 2: Verify on simulator**
@@ -858,23 +1067,24 @@ const styles = StyleSheet.create({
 EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start
 ```
 
-Open in iOS simulator. Expected:
-- "NIET VERBONDEN" in red at top right, gear icon top right
-- Large "Verbinden" button in centre
-- Tap Verbinden → status turns yellow "ZOEKEN..." → turns green "● VERBONDEN · Zwift Hub"
-- 5 preset buttons appear
+Expected:
+- "NIET VERBONDEN" in red, gear icon top-right
+- Large "Verbinden" button centred
+- Tap Verbinden → yellow "ZOEKEN..." → green "● VERBONDEN · Zwift Hub"
+- 5 preset buttons fill the screen
 - Tap "Normaal" → button turns blue
+- Small grey "Force Disconnect (test)" button at bottom
 
 - [ ] **Step 3: Commit**
 
 ```bash
 git add app/index.tsx
-git commit -m "feat: home screen with connection status and preset buttons"
+git commit -m "feat: home screen with NativeWind styling and preset buttons"
 ```
 
 ---
 
-## Task 9: Settings List Screen
+## Task 12: Settings List Screen
 
 **Files:**
 - Modify: `app/settings/index.tsx`
@@ -885,9 +1095,7 @@ Replace `app/settings/index.tsx`:
 
 ```typescript
 import React, { useEffect, useState } from 'react';
-import {
-  View, Text, TouchableOpacity, FlatList, StyleSheet, SafeAreaView,
-} from 'react-native';
+import { FlatList, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { loadPresets } from '../../src/store/presets';
@@ -897,7 +1105,9 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const [presets, setPresets] = useState<Preset[]>([]);
 
-  useEffect(() => { loadPresets().then(setPresets); }, []);
+  useEffect(() => {
+    loadPresets().then(setPresets);
+  }, []);
 
   const valueLabel = (p: Preset) =>
     p.type === 'resistance'
@@ -905,63 +1115,52 @@ export default function SettingsScreen() {
       : `${p.value}${t('settings.wattsUnit')} ${t('settings.presetTypes.power')}`;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView className="flex-1 bg-[#0f0f1a]">
+      <View className="flex-row items-center justify-between px-5 py-3">
         <TouchableOpacity onPress={() => router.back()} testID="back-button">
-          <Text style={styles.back}>{t('settings.back')}</Text>
+          <Text className="text-blue-400 text-base">{t('settings.back')}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>{t('settings.title')}</Text>
-        <View style={{ width: 48 }} />
+        <Text className="text-slate-200 text-base font-bold">{t('settings.title')}</Text>
+        <View className="w-12" />
       </View>
+
       <FlatList
         data={presets}
         keyExtractor={(p) => String(p.id)}
-        contentContainerStyle={styles.list}
+        contentContainerClassName="px-4 gap-2 pt-2"
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.row}
+            className="flex-row justify-between items-center bg-[#1e2a3a] rounded-xl p-4"
             onPress={() => router.push(`/settings/${item.id}`)}
             testID={`preset-row-${item.id}`}
           >
             <View>
-              <Text style={styles.rowName}>{item.name}</Text>
-              <Text style={styles.rowValue}>{valueLabel(item)}</Text>
+              <Text className="text-slate-200 text-base font-bold">{item.name}</Text>
+              <Text className="text-slate-500 text-sm mt-0.5">{valueLabel(item)}</Text>
             </View>
-            <Text style={styles.chevron}>›</Text>
+            <Text className="text-slate-500 text-xl">›</Text>
           </TouchableOpacity>
         )}
       />
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f0f1a' },
-  header:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
-  back:      { color: '#60a5fa', fontSize: 16 },
-  title:     { color: '#e2e8f0', fontSize: 17, fontWeight: '700' },
-  list:      { paddingHorizontal: 16, gap: 8, paddingTop: 8 },
-  row:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#1e2a3a', borderRadius: 12, padding: 16 },
-  rowName:   { color: '#e2e8f0', fontSize: 16, fontWeight: '700' },
-  rowValue:  { color: '#64748b', fontSize: 13, marginTop: 2 },
-  chevron:   { color: '#475569', fontSize: 22 },
-});
 ```
 
 - [ ] **Step 2: Verify on simulator**
 
-Open simulator, tap gear icon → settings list shows 5 presets with name and value. Tap "Terug" → returns to home. Tap a preset row → navigates to stub detail screen.
+Tap gear icon → settings list shows 5 presets. Tap "Terug" → home. Tap a row → stub detail screen.
 
 - [ ] **Step 3: Commit**
 
 ```bash
 git add app/settings/index.tsx
-git commit -m "feat: settings list screen"
+git commit -m "feat: settings list screen with NativeWind styling"
 ```
 
 ---
 
-## Task 10: Preset Detail Screen
+## Task 13: Preset Detail Screen
 
 **Files:**
 - Modify: `app/settings/[id].tsx`
@@ -971,20 +1170,15 @@ git commit -m "feat: settings list screen"
 Replace `app/settings/[id].tsx`:
 
 ```typescript
-import React, { useEffect, useState, useCallback } from 'react';
-import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Switch,
-} from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { SafeAreaView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Switch } from '../../components/ui/switch';
 import { loadPresets, savePresets } from '../../src/store/presets';
 import { Preset, PresetType } from '../../src/types';
-```
 
-Continue `app/settings/[id].tsx`:
-
-```typescript
 export default function PresetDetailScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -999,7 +1193,10 @@ export default function PresetDetailScreen() {
   }, [id]);
 
   const handleBack = useCallback(async () => {
-    if (!preset) { router.back(); return; }
+    if (!preset) {
+      router.back();
+      return;
+    }
     const updated = allPresets.map((p) => (p.id === preset.id ? preset : p));
     await savePresets(updated);
     router.back();
@@ -1013,32 +1210,34 @@ export default function PresetDetailScreen() {
   const sliderStep = isResistance ? 1 : 5;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView className="flex-1 bg-[#0f0f1a]">
+      <View className="px-5 py-3">
         <TouchableOpacity onPress={handleBack} testID="detail-back-button">
-          <Text style={styles.back}>{t('settings.back')}</Text>
+          <Text className="text-blue-400 text-base">{t('settings.back')}</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.content}>
+      <View className="flex-1 px-6 pt-4 gap-4">
         {/* Name */}
-        <Text style={styles.label}>{t('presetDetail.namePlaceholder')}</Text>
+        <Text className="text-slate-400 text-xs font-semibold uppercase tracking-widest">
+          {t('presetDetail.namePlaceholder')}
+        </Text>
         <TextInput
-          style={styles.input}
+          className="bg-[#1e2a3a] text-slate-200 text-lg font-bold rounded-xl px-4 py-3"
           value={preset.name}
           onChangeText={(name) => setPreset({ ...preset, name })}
           placeholderTextColor="#475569"
           testID="preset-name-input"
         />
 
-        {/* Type toggle */}
-        <View style={styles.typeRow}>
-          <Text style={[styles.typeLabel, !isResistance && styles.typeLabelDim]}>
+        {/* Type toggle using React Native Reusables Switch */}
+        <View className="flex-row items-center gap-3">
+          <Text className={`text-base font-semibold ${!isResistance ? 'text-slate-500' : 'text-slate-200'}`}>
             {t('settings.presetTypes.resistance')}
           </Text>
           <Switch
-            value={!isResistance}
-            onValueChange={(isPower) =>
+            checked={!isResistance}
+            onCheckedChange={(isPower) =>
               setPreset({
                 ...preset,
                 type: (isPower ? 'power' : 'resistance') as PresetType,
@@ -1047,17 +1246,20 @@ export default function PresetDetailScreen() {
             }
             testID="type-switch"
           />
-          <Text style={[styles.typeLabel, isResistance && styles.typeLabelDim]}>
+          <Text className={`text-base font-semibold ${isResistance ? 'text-slate-500' : 'text-slate-200'}`}>
             {t('settings.presetTypes.power')}
           </Text>
         </View>
 
-        {/* Value */}
-        <Text style={styles.valueDisplay}>
-          {preset.value}{isResistance ? t('settings.resistanceUnit') : t('settings.wattsUnit')}
+        {/* Value display */}
+        <Text className="text-blue-400 text-5xl font-black text-center">
+          {preset.value}
+          {isResistance ? t('settings.resistanceUnit') : t('settings.wattsUnit')}
         </Text>
+
+        {/* Slider */}
         <Slider
-          style={styles.slider}
+          style={{ width: '100%', height: 40 }}
           minimumValue={sliderMin}
           maximumValue={sliderMax}
           step={sliderStep}
@@ -1072,36 +1274,22 @@ export default function PresetDetailScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container:    { flex: 1, backgroundColor: '#0f0f1a' },
-  header:       { paddingHorizontal: 20, paddingVertical: 14 },
-  back:         { color: '#60a5fa', fontSize: 16 },
-  content:      { flex: 1, paddingHorizontal: 24, paddingTop: 16, gap: 16 },
-  label:        { color: '#94a3b8', fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8 },
-  input:        { backgroundColor: '#1e2a3a', color: '#e2e8f0', fontSize: 18, fontWeight: '700', borderRadius: 10, padding: 14 },
-  typeRow:      { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  typeLabel:    { color: '#e2e8f0', fontSize: 15, fontWeight: '600' },
-  typeLabelDim: { color: '#475569' },
-  valueDisplay: { color: '#60a5fa', fontSize: 48, fontWeight: '900', textAlign: 'center' },
-  slider:       { width: '100%', height: 40 },
-});
 ```
 
 - [ ] **Step 2: Verify on simulator**
 
-Navigate to a preset detail. Expected: name editable, type toggle works, slider adjusts value. Tapping back saves and returns to settings list with updated value.
+Navigate settings → tap a preset → name editable, type switch works, slider adjusts value, back saves.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add app/settings/
-git commit -m "feat: preset detail screen with name, type toggle, and value slider"
+git add app/settings/[id].tsx
+git commit -m "feat: preset detail screen with NativeWind and RN Reusables Switch"
 ```
 
 ---
 
-## Task 11: RealBleService
+## Task 14: RealBleService
 
 **Files:**
 - Create: `src/ble/RealBleService.ts`
@@ -1110,13 +1298,13 @@ git commit -m "feat: preset detail screen with name, type toggle, and value slid
 
 ```typescript
 import { BleManager, Device, State } from 'react-native-ble-plx';
+import { Buffer } from 'buffer';
 import { BleService } from './BleService';
 import { ConnectionState } from '../types';
-import { Buffer } from 'buffer';
 
 // Full 128-bit UUIDs required by react-native-ble-plx
-const FTMS_SERVICE_UUID    = '00001826-0000-1000-8000-00805f9b34fb';
-const CONTROL_POINT_UUID   = '00002ad9-0000-1000-8000-00805f9b34fb';
+const FTMS_SERVICE_UUID = '00001826-0000-1000-8000-00805f9b34fb';
+const CONTROL_POINT_UUID = '00002ad9-0000-1000-8000-00805f9b34fb';
 
 export class RealBleService implements BleService {
   private manager = new BleManager();
@@ -1128,7 +1316,6 @@ export class RealBleService implements BleService {
   }
 
   async connect(): Promise<void> {
-    // Request BLE permission (iOS 13+: system prompt on first use)
     const bleState = await this.manager.state();
     if (bleState !== State.PoweredOn) {
       throw new Error('Bluetooth is niet ingeschakeld.');
@@ -1137,36 +1324,31 @@ export class RealBleService implements BleService {
     this.emit('scanning');
 
     return new Promise((resolve, reject) => {
-      this.manager.startDeviceScan(
-        [FTMS_SERVICE_UUID],
-        null,
-        async (error, scannedDevice) => {
-          if (error) {
-            this.emit('disconnected');
-            reject(error);
-            return;
-          }
-          if (!scannedDevice) return;
-
-          this.manager.stopDeviceScan();
-          try {
-            this.device = await scannedDevice.connect();
-            await this.device.discoverAllServicesAndCharacteristics();
-
-            // Monitor disconnection
-            this.device.onDisconnected(() => {
-              this.device = null;
-              this.emit('disconnected');
-            });
-
-            this.emit('connected');
-            resolve();
-          } catch (err) {
-            this.emit('disconnected');
-            reject(err);
-          }
+      this.manager.startDeviceScan([FTMS_SERVICE_UUID], null, async (error, scannedDevice) => {
+        if (error) {
+          this.emit('disconnected');
+          reject(error);
+          return;
         }
-      );
+        if (!scannedDevice) return;
+
+        this.manager.stopDeviceScan();
+        try {
+          this.device = await scannedDevice.connect();
+          await this.device.discoverAllServicesAndCharacteristics();
+
+          this.device.onDisconnected(() => {
+            this.device = null;
+            this.emit('disconnected');
+          });
+
+          this.emit('connected');
+          resolve();
+        } catch (err) {
+          this.emit('disconnected');
+          reject(err);
+        }
+      });
     });
   }
 
@@ -1184,7 +1366,7 @@ export class RealBleService implements BleService {
     await this.device.writeCharacteristicWithResponseForService(
       FTMS_SERVICE_UUID,
       CONTROL_POINT_UUID,
-      base64
+      base64,
     );
   }
 
@@ -1198,18 +1380,12 @@ export class RealBleService implements BleService {
 }
 ```
 
-- [ ] **Step 2: Add Buffer polyfill shim**
+- [ ] **Step 2: Run typecheck**
 
-Create `src/shim.ts`:
-```typescript
-import { Buffer } from 'buffer';
-global.Buffer = Buffer;
+```bash
+npm run typecheck
 ```
-
-Import it at the top of `app/_layout.tsx` (before any other imports):
-```typescript
-import '../src/shim';
-```
+Expected: no errors.
 
 - [ ] **Step 3: Commit**
 
@@ -1220,7 +1396,7 @@ git commit -m "feat: RealBleService using react-native-ble-plx and FTMS protocol
 
 ---
 
-## Task 12: Maestro E2E Tests
+## Task 15: Maestro E2E Tests
 
 **Files:**
 - Create: `.maestro/connect.yaml`
@@ -1233,10 +1409,6 @@ git commit -m "feat: RealBleService using react-native-ble-plx and FTMS protocol
 
 ```bash
 curl -Ls "https://get.maestro.mobile.dev" | bash
-```
-
-Verify:
-```bash
 maestro --version
 ```
 
@@ -1245,8 +1417,6 @@ maestro --version
 ```bash
 EXPO_PUBLIC_USE_MOCK_BLE=true npx expo run:ios --simulator
 ```
-
-This installs a development build with the MockBleService on your iOS simulator.
 
 - [ ] **Step 3: Create `.maestro/connect.yaml`**
 
@@ -1278,23 +1448,7 @@ appId: nl.diversit.zwifthubcontrol
     text: "Normaal"
 ```
 
-- [ ] **Step 5: Add Force Disconnect button to Home screen (mock builds only)**
-
-In `app/index.tsx`, add this inside the connected state block, below the presets container:
-
-```typescript
-{process.env.EXPO_PUBLIC_USE_MOCK_BLE === 'true' && connectionState === 'connected' && (
-  <TouchableOpacity
-    style={{ padding: 12, alignItems: 'center' }}
-    onPress={() => ble.disconnect()}
-    testID="force-disconnect-button"
-  >
-    <Text style={{ color: '#475569', fontSize: 12 }}>Force Disconnect (test)</Text>
-  </TouchableOpacity>
-)}
-```
-
-- [ ] **Step 6: Create `.maestro/disconnect.yaml`**
+- [ ] **Step 5: Create `.maestro/disconnect.yaml`**
 
 ```yaml
 appId: nl.diversit.zwifthubcontrol
@@ -1310,7 +1464,7 @@ appId: nl.diversit.zwifthubcontrol
     text: "NIET VERBONDEN"
 ```
 
-- [ ] **Step 7: Create `.maestro/open-settings.yaml`**
+- [ ] **Step 6: Create `.maestro/open-settings.yaml`**
 
 ```yaml
 appId: nl.diversit.zwifthubcontrol
@@ -1330,7 +1484,7 @@ appId: nl.diversit.zwifthubcontrol
     text: "NIET VERBONDEN"
 ```
 
-- [ ] **Step 8: Create `.maestro/edit-preset.yaml`**
+- [ ] **Step 7: Create `.maestro/edit-preset.yaml`**
 
 ```yaml
 appId: nl.diversit.zwifthubcontrol
@@ -1352,18 +1506,19 @@ appId: nl.diversit.zwifthubcontrol
     text: "Super Easy"
 ```
 
-- [ ] **Step 9: Run the flows**
+- [ ] **Step 8: Run the flows**
 
 ```bash
 maestro test .maestro/connect.yaml
 maestro test .maestro/open-settings.yaml
 maestro test .maestro/edit-preset.yaml
 maestro test .maestro/select-preset.yaml
+maestro test .maestro/disconnect.yaml
 ```
 
-All 4 flows expected to pass. (Disconnect flow requires optional manual verification.)
+Expected: all 5 flows pass.
 
-- [ ] **Step 10: Commit**
+- [ ] **Step 9: Commit**
 
 ```bash
 git add .maestro/
@@ -1372,13 +1527,13 @@ git commit -m "feat: Maestro e2e flows for connect, presets, settings, and edit"
 
 ---
 
-## Task 13: iOS Development Build for Physical Device
+## Task 16: iOS Development Build for Physical Device
 
 **Files:** none (build configuration only)
 
 - [ ] **Step 1: Connect iPhone via USB and trust the Mac**
 
-On iPhone: Settings → General → VPN & Device Management → trust the developer certificate after build.
+On iPhone: Settings → General → VPN & Device Management → trust the developer certificate after first build.
 
 - [ ] **Step 2: Build and install on physical device**
 
@@ -1386,7 +1541,7 @@ On iPhone: Settings → General → VPN & Device Management → trust the develo
 npx expo run:ios --device
 ```
 
-Select your iPhone when prompted.
+Select your iPhone when prompted. Xcode 15 must be installed and the iOS SDK accepted (`sudo xcodebuild -license accept`).
 
 - [ ] **Step 3: Verify BLE permissions prompt**
 
@@ -1395,32 +1550,36 @@ On first launch, iOS shows a Bluetooth permission dialog. Accept it.
 - [ ] **Step 4: Manual BLE test with Zwift Hub**
 
 1. Turn on Zwift Hub (pedal briefly or power on)
-2. Tap "Verbinden" → status turns green with "Zwift Hub"
-3. Tap "Heel makkelijk" → trainer should feel noticeably easier
-4. Tap "Zwaarder" → trainer should feel significantly harder
+2. Tap "Verbinden" → status turns green with "● VERBONDEN · Zwift Hub"
+3. Tap "Heel makkelijk" → trainer feels noticeably easier
+4. Tap "Zwaarder" → trainer feels significantly harder
 5. Tap "Normaal" → trainer returns to mid resistance
 
-- [ ] **Step 5: Commit build artifacts if any generated config changed**
+- [ ] **Step 5: Final checks**
 
 ```bash
-git add app.json
-git commit -m "chore: finalise iOS build configuration"
+npm test          # all 10 unit tests pass
+npm run typecheck # no TypeScript errors
+npm run format:check # all files formatted
+```
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add .
+git commit -m "chore: finalise iOS build and verify all checks pass"
 ```
 
 ---
 
-## All Tests
+## Quick Reference
 
-Run all unit tests at any point:
-
-```bash
-npm test
-```
-
-Expected: 10 tests passing (7 FTMS encoding + 3 preset storage).
-
-Run all Maestro flows:
-
-```bash
-maestro test .maestro/
-```
+| Command | Purpose |
+|---|---|
+| `npm test` | Run all unit tests (10 total) |
+| `npm run typecheck` | TypeScript type check |
+| `npm run format` | Auto-format all files |
+| `npm run format:check` | Check formatting (CI) |
+| `maestro test .maestro/` | Run all e2e flows |
+| `EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start` | Dev server with mock BLE |
+| `npx expo run:ios --device` | Build + install on iPhone |

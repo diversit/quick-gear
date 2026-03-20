@@ -21,9 +21,15 @@ The Zwift Hub indoor trainer cannot be controlled by Apple Fitness+. The only wo
 | Navigation | `expo-router` | File-based routing, simple for 3 screens |
 | Persistence | `@react-native-async-storage/async-storage` | Preset config stored locally on device |
 | Build | Xcode 15 (local, Ventura compatible) | Required for iOS development build |
+| Styling | NativeWind v4 + Tailwind CSS v3 | Tailwind utility classes in React Native (`className="..."`) |
+| UI primitives | React Native Reusables | Radix-UI-inspired headless components (Switch etc.) built on NativeWind |
 | i18n | `i18next` + `react-i18next` + `expo-localization` | All UI strings externalised; Dutch as initial locale |
 | Unit tests | `jest` + `@testing-library/react-native` | FTMS encoding logic, preset storage |
 | E2E tests | Maestro | UI flow tests with mocked BLE layer |
+| Formatting | Prettier | Consistent code style; `format`, `format:check` scripts |
+| Type checking | TypeScript (`tsc --noEmit`) | `typecheck` script in package.json |
+
+> **Note:** Standard Radix UI and Tailwind CSS are web-only (DOM-based). NativeWind and React Native Reusables are their React Native equivalents and provide the same developer experience on iOS.
 
 > **Note:** Electron was explicitly ruled out — it targets desktop (macOS/Windows/Linux) and has no access to iOS BLE APIs.
 
