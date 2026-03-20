@@ -2,15 +2,23 @@ const nl = {
   home: {
     status: {
       connected: 'VERBONDEN',
+      connecting: 'VERBINDEN...',
       disconnected: 'NIET VERBONDEN',
       scanning: 'ZOEKEN...',
     },
     connectButton: 'Verbinden',
-    deviceName: 'Zwift Hub',
     connectError: {
       title: 'Verbinding mislukt',
       message:
-        'Kan geen verbinding maken met de Zwift Hub. Controleer of Bluetooth aanstaat en de trainer aan is.',
+        'Kan geen verbinding maken. Controleer of Bluetooth aanstaat en de trainer aan is.',
+    },
+    devicePicker: {
+      title: 'Kies een trainer',
+      scanning: 'Zoeken naar apparaten…',
+      noDevices: 'Geen apparaten gevonden',
+      retry: 'Opnieuw scannen',
+      connectError: 'Verbinding mislukt. Kies opnieuw.',
+      reconnectError: 'Kon niet verbinden met {{name}}, zoek opnieuw.',
     },
   },
   settings: {
