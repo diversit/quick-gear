@@ -1,60 +1,60 @@
 # ZwiftHub Control
 
-Een standalone iPhone-app die de weerstand van de Zwift Hub indoor trainer bestuurt via Bluetooth (FTMS-protocol). Hiermee kun je Apple Fitness+ gebruiken zonder een aparte cycling-app.
+A standalone iPhone app that controls the resistance of a Zwift Hub indoor trainer via Bluetooth (FTMS protocol), so you can use Apple Fitness+ without a separate cycling app.
 
-## Vereisten
+## Requirements
 
-- macOS met [Xcode](https://developer.apple.com/xcode/) geïnstalleerd
+- macOS with [Xcode](https://developer.apple.com/xcode/) installed
 - Node.js 18+
-- CocoaPods (voor de iOS native build)
+- CocoaPods (for the iOS native build)
 
-## Installatie
+## Setup
 
 ```bash
-# 1. Installeer CocoaPods (eenmalig)
+# 1. Install CocoaPods (once)
 brew install cocoapods
 
-# 2. Installeer Node-dependencies
+# 2. Install Node dependencies
 npm install
 ```
 
-## App op iPhone zetten
+## Running on iPhone
 
-Verbind je iPhone via USB met je Mac en vertrouw de computer als daarom gevraagd wordt. Voer dan uit:
+Connect your iPhone via USB, trust the computer when prompted, then run:
 
 ```bash
 npx expo run:ios --device
 ```
 
-De eerste keer duurt dit ~5 minuten. Daarna gaat het sneller. De app wordt automatisch geïnstalleerd en gestart op je iPhone.
+The first build takes ~5 minutes. The app is automatically installed and launched on your iPhone.
 
-> De app heeft toestemming nodig voor Bluetooth. Geef die de eerste keer dat de app erom vraagt.
+> The app requires Bluetooth permission. Grant it when prompted on first launch.
 
-## Ontwikkelen zonder fysieke trainer
+## Development without a physical trainer
 
-Start een dev-server met een gesimuleerde BLE-verbinding:
+Start a dev server with a simulated BLE connection:
 
 ```bash
 EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start
 ```
 
-Open de app vervolgens via de Expo Go-app of een simulator. Er verschijnen twee nep-apparaten in de picker zodat je de UI kunt testen.
+Open the app via Expo Go or a simulator. Two fake devices appear in the picker so you can test the UI without a trainer.
 
-## Commando's
+## Commands
 
 ```bash
 npm test               # Unit tests (Jest)
 npm run typecheck      # TypeScript type check
-npm run format         # Automatisch formatteren (Prettier)
-npm run format:check   # Formattering controleren (CI)
+npm run format         # Auto-format with Prettier
+npm run format:check   # Check formatting (CI)
 
-maestro test .maestro/ # E2E-tests (vereist simulator build met mock BLE)
+maestro test .maestro/ # E2E tests (requires simulator build with mock BLE)
 ```
 
-## Architectuur
+## Architecture
 
-- **BLE-laag** — `src/ble/BleService.ts` definieert de interface. `RealBleService` gebruikt `react-native-ble-plx`; `MockBleService` is een in-memory mock voor tests.
-- **Schermen** — expo-router met bestandsgebaseerde routing (`app/`)
-- **Presets** — 5 instelbare weerstand- of vermogenswaarden, opgeslagen in AsyncStorage
-- **Vertalingen** — Nederlands via `i18next` (`src/i18n/nl.ts`)
-- **Styling** — NativeWind v4 (Tailwind CSS voor React Native)
+- **BLE layer** — `src/ble/BleService.ts` defines the interface. `RealBleService` uses `react-native-ble-plx`; `MockBleService` is an in-memory mock for tests.
+- **Screens** — expo-router with file-based routing (`app/`)
+- **Presets** — 5 configurable resistance or power targets, stored in AsyncStorage
+- **i18n** — Dutch translations via `i18next` (`src/i18n/nl.ts`)
+- **Styling** — NativeWind v4 (Tailwind CSS for React Native)
