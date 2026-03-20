@@ -49,6 +49,8 @@ The existing `connect()` method is removed and replaced with two focused methods
  * - Emits 'scanning' connection state immediately before scanning begins.
  * - Calls onDeviceFound each time a new device is discovered (may be called multiple times).
  * - If scan() is called while already scanning, it is a no-op.
+ * - The Promise resolves immediately after the scan has started (before any onDeviceFound calls),
+ *   making the stop function available for early cancellation.
  * - Returns a stopScan function. Calling it stops the scan and emits 'disconnected'.
  */
 scan(onDeviceFound: (device: BleDevice) => void): Promise<() => void>
