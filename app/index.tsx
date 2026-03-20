@@ -28,10 +28,10 @@ export default function HomeScreen() {
   const handleConnect = useCallback(async () => {
     try {
       await ble.connect();
-    } catch (err) {
-      Alert.alert('Verbinding mislukt', err instanceof Error ? err.message : 'Onbekende fout');
+    } catch {
+      Alert.alert(t('home.connectError.title'), t('home.connectError.message'));
     }
-  }, [ble]);
+  }, [ble, t]);
 
   const handleSelectPreset = useCallback(
     async (preset: Preset) => {

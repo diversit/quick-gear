@@ -7,6 +7,10 @@ const nl = {
     },
     connectButton: 'Verbinden',
     deviceName: 'Zwift Hub',
+    connectError: {
+      title: 'Verbinding mislukt',
+      message: 'Kan geen verbinding maken met de Zwift Hub. Controleer of Bluetooth aanstaat en de trainer aan is.',
+    },
   },
   settings: {
     title: 'Instellingen',
