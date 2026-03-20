@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { FlatList, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { loadPresets } from '../../src/store/presets';
 import { Preset } from '../../src/types';
@@ -9,9 +9,11 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const [presets, setPresets] = useState<Preset[]>([]);
 
-  useEffect(() => {
-    loadPresets().then(setPresets);
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadPresets().then(setPresets);
+    }, []),
+  );
 
   const valueLabel = (p: Preset) =>
     p.type === 'resistance'
