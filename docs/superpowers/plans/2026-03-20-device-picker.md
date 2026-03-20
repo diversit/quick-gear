@@ -21,6 +21,8 @@
 - `.maestro/_connect.yaml` — reusable Maestro sub-flow for connecting via picker
 - `.maestro/sheet-dismissed.yaml` — new E2E flow: sheet dismissed without selecting
 - `.maestro/scan-timeout.yaml` — new E2E flow: no devices found after 15 s
+- `.maestro/auto-reconnect-success.yaml` — new E2E flow: remembered device connects on launch
+- `.maestro/auto-reconnect-failure.yaml` — new E2E flow: remembered device fails, picker opens
 
 **Modified files:**
 - `src/types.ts` — add `BleDevice`; add `'connecting'` to `ConnectionState`
@@ -1186,7 +1188,53 @@
       id: "retry-scan-button"
   ```
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 7: Create auto-reconnect-success flow**
+
+  Maestro cannot inject AsyncStorage directly. The workaround: connect via the picker first (which saves `lastDevice`), then relaunch without clearing state, and assert the app connects automatically without showing the picker.
+
+  Create `.maestro/auto-reconnect-success.yaml`:
+
+  ```yaml
+  appId: nl.diversit.zwifthubcontrol
+  ---
+  # Step 1: Connect normally so lastDevice is saved to AsyncStorage
+  - launchApp:
+      clearState: true
+  - runFlow: .maestro/_connect.yaml
+  # Step 2: Re-launch WITHOUT clearState so AsyncStorage persists
+  - stopApp
+  - launchApp
+  - assertNotVisible:
+      id: "device-picker-sheet"
+  - assertVisible:
+      text: "VERBONDEN"
+  ```
+
+- [ ] **Step 8: Create auto-reconnect-failure flow**
+
+  Same approach: seed `lastDevice` via a first connect, then relaunch with `EXPO_PUBLIC_MOCK_CONNECT_FAIL=true` so the auto-connect attempt fails.
+
+  Create `.maestro/auto-reconnect-failure.yaml`:
+
+  ```yaml
+  appId: nl.diversit.zwifthubcontrol
+  ---
+  # Step 1: Connect normally so lastDevice is saved
+  - launchApp:
+      clearState: true
+  - runFlow: .maestro/_connect.yaml
+  # Step 2: Re-launch with connect failure enabled, state preserved
+  - stopApp
+  - launchApp:
+      arguments:
+        EXPO_PUBLIC_MOCK_CONNECT_FAIL: "true"
+  - assertVisible:
+      id: "reconnect-error-banner"
+  - assertVisible:
+      id: "device-picker-sheet"
+  ```
+
+- [ ] **Step 9: Commit**
 
   ```bash
   git add .maestro/
