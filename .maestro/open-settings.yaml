@@ -1,0 +1,15 @@
+appId: nl.diversit.zwifthubcontrol
+---
+- launchApp
+- tapOn:
+    id: "settings-button"
+- assertVisible:
+    text: "Instellingen"
+- assertVisible:
+    id: "preset-row-1"
+- assertVisible:
+    id: "preset-row-5"
+- tapOn:
+    id: "back-button"
+- assertVisible:
+    text: "NIET VERBONDEN"

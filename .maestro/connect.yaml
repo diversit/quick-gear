@@ -1,0 +1,9 @@
+appId: nl.diversit.zwifthubcontrol
+---
+- launchApp
+- assertVisible:
+    text: "NIET VERBONDEN"
+- tapOn:
+    id: "connect-button"
+- assertVisible:
+    text: "VERBONDEN"
