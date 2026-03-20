@@ -1,10 +1,7 @@
 appId: nl.diversit.zwifthubcontrol
 ---
 - launchApp
-- tapOn:
-    id: "connect-button"
-- assertVisible:
-    text: "VERBONDEN"
+- runFlow: .maestro/_connect.yaml
 - assertVisible:
     id: "preset-button-3"
 - tapOn:

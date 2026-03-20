@@ -1,0 +1,9 @@
+# Reusable sub-flow: tap connect button, pick first device, assert connected.
+- tapOn:
+    id: "connect-button"
+- assertVisible:
+    id: "device-picker-sheet"
+- tapOn:
+    id: "device-row-mock-1"
+- assertVisible:
+    text: "VERBONDEN"
