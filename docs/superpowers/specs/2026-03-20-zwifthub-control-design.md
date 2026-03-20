@@ -40,8 +40,8 @@ The Zwift Hub implements **FTMS (Fitness Machine Service)**, a standard BLE GATT
 
 | Opcode | Command | Description |
 |---|---|---|
-| `0x04` | Set Target Resistance Level | 0–100% in units of 0.1% (value 0–1000). Used for resistance presets. |
-| `0x05` | Set Target Power | Target watts. Optional per-preset alternative. |
+| `0x04` | Set Target Resistance Level | 0–100% in units of 0.1% (wire value 0–1000). The app stores resistance as 0–100 and multiplies by 10 before writing to the characteristic. |
+| `0x05` | Set Target Power | Target watts (range: 50–500W). Optional per-preset alternative. |
 
 Both commands bypass virtual course simulation entirely (no grade effect from a virtual parcour), which is the core requirement.
 
@@ -61,7 +61,7 @@ The primary screen during a workout.
 
 **Layout:**
 - Header bar: connection status indicator (● VERBONDEN · Zwift Hub) left, settings gear icon right
-- When disconnected: large "Verbinden" button in place of presets
+- When disconnected: large "Verbinden" button in place of presets. Tapping initiates a fresh BLE scan for devices advertising FTMS service (`0x1826`) and auto-connects to the first Zwift Hub found.
 - 5 full-width preset buttons, stacked vertically, filling available screen height
 - Each button: preset name centered (large, bold) + configured value below (e.g. "50%")
 - Active preset: blue filled background, others dark with subtle border
@@ -89,6 +89,8 @@ Edit a single preset.
 - Text input: preset name
 - Segmented control: "Weerstand %" / "Watts"
 - Slider + numeric display for value
+  - Resistance %: range 0–100, step 1
+  - Watts: range 50–500, step 5
 - Changes saved automatically on navigate-back (no explicit save button)
 
 ---
@@ -114,7 +116,7 @@ interface Preset {
   id: number;         // 1–5
   name: string;
   type: PresetType;
-  value: number;      // 0–100 for resistance, watts for power
+  value: number;      // 0–100 for resistance (multiplied by 10 when writing FTMS command), 50–500 for power (watts)
 }
 ```
 
