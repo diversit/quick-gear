@@ -1,27 +1,29 @@
 {
   "expo": {
-    "name": "ZwiftHub Control",
-    "slug": "zwifthub-control",
+    "name": "Quick Gear",
+    "slug": "quick-gear",
+    "icon": "./assets/icon.png",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "zwifthub",
+    "scheme": "quickgear",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "nl.diversit.zwifthubcontrol",
+      "bundleIdentifier": "nl.diversit.quickgear",
       "infoPlist": {
-        "NSBluetoothAlwaysUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
-        "NSBluetoothPeripheralUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
+        "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
+        "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
         "UIBackgroundModes": ["bluetooth-central"]
       }
     },
     "plugins": [
       "expo-router",
+      "./plugins/withLocalizedPermissions",
       [
         "react-native-ble-plx",
         {
           "isBackgroundEnabled": true,
           "modes": ["central"],
-          "bluetoothAlwaysPermission": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen."
+          "bluetoothAlwaysPermission": "This app uses Bluetooth to control your Zwift Hub trainer."
         }
       ]
     ],
