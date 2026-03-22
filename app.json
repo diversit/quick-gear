@@ -3,6 +3,11 @@
     "name": "Quick Gear",
     "slug": "quick-gear",
     "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#323031"
+    },
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "quickgear",
