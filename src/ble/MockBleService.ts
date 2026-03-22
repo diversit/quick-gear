@@ -20,9 +20,12 @@ export class MockBleService implements BleService {
     this.connectFailure = shouldFail;
   }
 
-  async scan(onDeviceFound: (device: BleDevice) => void): Promise<() => void> {
+  async scan(
+    _serviceUuid: string,
+    onDeviceFound: (device: BleDevice) => void,
+    _onScanError?: (error: Error) => void,
+  ): Promise<() => void> {
     if (this.scanning) {
-      // Return a safe no-op that still honours the contract if called
       return () => {};
     }
     this.scanning = true;
@@ -33,21 +36,13 @@ export class MockBleService implements BleService {
 
     if (!noDevices) {
       timers.push(
-        setTimeout(
-          () => onDeviceFound({ id: 'mock-1', name: 'Mock Trainer 1', rssi: -55 }),
-          500,
-        ),
+        setTimeout(() => onDeviceFound({ id: 'mock-1', name: 'Mock Trainer 1', rssi: -55 }), 500),
       );
       timers.push(
-        setTimeout(
-          () => onDeviceFound({ id: 'mock-2', name: 'Mock Trainer 2', rssi: -75 }),
-          800,
-        ),
+        setTimeout(() => onDeviceFound({ id: 'mock-2', name: 'Mock Trainer 2', rssi: -75 }), 800),
       );
     }
 
-    // Stop function checks this.scanning at call time — safe even if connectToDevice
-    // already cleared it internally.
     return () => {
       timers.forEach(clearTimeout);
       if (this.scanning) {
@@ -58,7 +53,7 @@ export class MockBleService implements BleService {
   }
 
   async connectToDevice(_id: string): Promise<void> {
-    this.scanning = false; // stop any internal scan tracking
+    this.scanning = false;
     this.simulateConnectionState('connecting');
     await new Promise((r) => setTimeout(r, 500));
     if (this.connectFailure) {
@@ -72,8 +67,24 @@ export class MockBleService implements BleService {
     this.simulateConnectionState('disconnected');
   }
 
-  async writeCommand(_command: Uint8Array): Promise<void> {
+  async readCharacteristic(_serviceUuid: string, _charUuid: string): Promise<Uint8Array> {
+    return new Uint8Array(0);
+  }
+
+  async writeCharacteristic(
+    _serviceUuid: string,
+    _charUuid: string,
+    _data: Uint8Array,
+  ): Promise<void> {
     // No-op in mock
+  }
+
+  subscribeCharacteristic(
+    _serviceUuid: string,
+    _charUuid: string,
+    _callback: (data: Uint8Array | null, error: Error | null) => void,
+  ): () => void {
+    return () => {};
   }
 
   onConnectionStateChange(callback: (state: ConnectionState) => void): () => void {

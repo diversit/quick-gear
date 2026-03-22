@@ -1,18 +1,20 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useBle } from '../src/ble/BleContext';
-import { buildPowerCommand, buildResistanceCommand } from '../src/ble/ftms';
+import { useFtms } from '../src/ble/BleContext';
 import { loadPresets } from '../src/store/presets';
 import { loadLastDevice, saveLastDevice } from '../src/store/device';
+import { loadDebuggingEnabled } from '../src/store/settings';
+
+const LOG_MAX_ENTRIES = 200;
 import { DevicePicker } from '../components/DevicePicker';
-import { BleDevice, ConnectionState, Preset } from '../src/types';
+import { BikeData, BleDevice, BleLogEntry, ConnectionState, DeviceFeatures, Preset } from '../src/types';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const ble = useBle();
+  const ftms = useFtms();
   const [connectionState, setConnectionState] = useState<ConnectionState>('disconnected');
   const [presets, setPresets] = useState<Preset[]>([]);
   const [activePresetId, setActivePresetId] = useState<number | null>(null);
@@ -20,17 +22,41 @@ export default function HomeScreen() {
   const [connectError, setConnectError] = useState(false);
   const [reconnectErrorName, setReconnectErrorName] = useState<string | null>(null);
   const [connectedDeviceName, setConnectedDeviceName] = useState<string | null>(null);
+  const [bikeData, setBikeData] = useState<BikeData>({ rpm: null, watts: null });
+  const [deviceFeatures, setDeviceFeatures] = useState<DeviceFeatures>({ supportsRpm: false, supportsWatts: false });
+  const [logEntries, setLogEntries] = useState<BleLogEntry[]>([]);
+  const [showLog, setShowLog] = useState(false);
+  const [debuggingEnabled, setDebuggingEnabled] = useState(false);
+  const logScrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
-    const unsubscribe = ble.onConnectionStateChange(setConnectionState);
+    const unsubscribe = ftms.onConnectionStateChange(setConnectionState);
     return unsubscribe;
-  }, [ble]);
+  }, [ftms]);
+
+  useEffect(() => {
+    const unsubscribe = ftms.onBikeData(setBikeData);
+    return unsubscribe;
+  }, [ftms]);
+
+  useEffect(() => {
+    const unsubscribe = ftms.onDeviceFeatures(setDeviceFeatures);
+    return unsubscribe;
+  }, [ftms]);
+
+  useEffect(() => {
+    const unsubscribe = ftms.onLogEntry((entry) => {
+      setLogEntries((prev) => [...prev.slice(-(LOG_MAX_ENTRIES - 1)), entry]);
+      setTimeout(() => logScrollRef.current?.scrollToEnd({ animated: true }), 50);
+    });
+    return unsubscribe;
+  }, [ftms]);
 
   // Auto-connect to last known device on mount
   useEffect(() => {
     loadLastDevice().then((stored) => {
       if (!stored) return;
-      ble
+      ftms
         .connectToDevice(stored.id)
         .then(() => setConnectedDeviceName(stored.name))
         .catch(() => {
@@ -38,11 +64,12 @@ export default function HomeScreen() {
           setShowPicker(true);
         });
     });
-  }, [ble]);
+  }, [ftms]);
 
   useFocusEffect(
     useCallback(() => {
       loadPresets().then(setPresets);
+      loadDebuggingEnabled().then(setDebuggingEnabled);
     }, []),
   );
 
@@ -63,15 +90,32 @@ export default function HomeScreen() {
       setConnectError(false);
       setReconnectErrorName(null);
       try {
-        await ble.connectToDevice(device.id);
+        await ftms.connectToDevice(device.id);
         await saveLastDevice({ id: device.id, name: device.name });
         setConnectedDeviceName(device.name);
       } catch {
         setConnectError(true);
         setShowPicker(true);
+        return;
+      }
+      // Apply default preset after connect. Delay gives the trainer time to confirm
+      // Request Control via the FTMS indication before we send the first command.
+      const defaultPreset = presets.find((p) => p.id === 2);
+      if (defaultPreset) {
+        setActivePresetId(defaultPreset.id);
+        await new Promise((r) => setTimeout(r, 500));
+        try {
+          if (defaultPreset.type === 'resistance') {
+            await ftms.setResistance(defaultPreset.value);
+          } else {
+            await ftms.setPower(defaultPreset.value);
+          }
+        } catch {
+          // Best-effort: if initial command fails the preset button is still highlighted
+        }
       }
     },
-    [ble],
+    [ftms],
   );
 
   const handlePickerDismiss = useCallback(() => {
@@ -109,13 +153,28 @@ export default function HomeScreen() {
         <Text className="text-sm font-semibold" style={{ color: statusColor }}>
           {statusLabel}
         </Text>
-        <TouchableOpacity
-          onPress={() => router.push('/settings')}
-          accessibilityLabel={t('settings.title')}
-          testID="settings-button"
-        >
-          <Text className="text-2xl">⚙️</Text>
-        </TouchableOpacity>
+        <View className="flex-row items-center gap-3">
+          {debuggingEnabled && (
+            <TouchableOpacity onPress={() => setShowLog((v) => !v)} testID="log-toggle-button">
+              <Text
+                className="text-xs font-bold px-2 py-1 rounded"
+                style={{
+                  color: showLog ? '#0f0f1a' : '#64748b',
+                  backgroundColor: showLog ? '#facc15' : '#1e2a3a',
+                }}
+              >
+                LOG
+              </Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            onPress={() => router.push('/settings')}
+            accessibilityLabel={t('settings.title')}
+            testID="settings-button"
+          >
+            <Text className="text-2xl">⚙️</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {showConnectButton ? (
@@ -130,7 +189,37 @@ export default function HomeScreen() {
         </View>
       ) : showPresetGrid ? (
         <View className="flex-1 px-4 pb-4 gap-2">
-          {presets.map((preset) => {
+          {(deviceFeatures.supportsRpm || deviceFeatures.supportsWatts) && (
+            <View className="flex-row gap-2 mb-1">
+              {deviceFeatures.supportsRpm && (
+                <View
+                  className="flex-1 rounded-xl items-center py-3"
+                  style={{ backgroundColor: '#1e2a3a' }}
+                >
+                  <Text className="text-2xl font-bold" style={{ color: '#e2e8f0' }}>
+                    {bikeData.rpm !== null ? Math.round(bikeData.rpm) : '--'}
+                  </Text>
+                  <Text className="text-xs mt-1" style={{ color: '#64748b' }}>
+                    RPM
+                  </Text>
+                </View>
+              )}
+              {deviceFeatures.supportsWatts && (
+                <View
+                  className="flex-1 rounded-xl items-center py-3"
+                  style={{ backgroundColor: '#1e2a3a' }}
+                >
+                  <Text className="text-2xl font-bold" style={{ color: '#e2e8f0' }}>
+                    {bikeData.watts !== null ? bikeData.watts : '--'}
+                  </Text>
+                  <Text className="text-xs mt-1" style={{ color: '#64748b' }}>
+                    WATT
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
+          {[...presets].reverse().map((preset) => {
             const isActive = preset.id === activePresetId;
             const valueLabel =
               preset.type === 'resistance'
@@ -139,17 +228,19 @@ export default function HomeScreen() {
             return (
               <TouchableOpacity
                 key={preset.id}
-                className={`flex-1 rounded-2xl justify-center items-center border ${
-                  isActive ? 'bg-blue-700 border-blue-500' : 'bg-[#1e2a3a] border-[#2d3a4a]'
-                }`}
+                className="flex-1 rounded-2xl justify-center items-center border"
+                style={{
+                  backgroundColor: isActive ? '#1d4ed8' : '#1e2a3a',
+                  borderColor: isActive ? '#3b82f6' : '#2d3a4a',
+                }}
                 onPress={async () => {
                   if (presetsDisabled) return;
-                  const command =
-                    preset.type === 'resistance'
-                      ? buildResistanceCommand(preset.value)
-                      : buildPowerCommand(preset.value);
                   try {
-                    await ble.writeCommand(command);
+                    if (preset.type === 'resistance') {
+                      await ftms.setResistance(preset.value);
+                    } else {
+                      await ftms.setPower(preset.value);
+                    }
                     setActivePresetId(preset.id);
                   } catch {
                     // Command failed — do not update active preset
@@ -160,11 +251,12 @@ export default function HomeScreen() {
                 accessibilityLabel={preset.name}
               >
                 <Text
-                  className={`text-xl font-extrabold ${isActive ? 'text-white' : 'text-slate-200'}`}
+                  className="text-xl font-extrabold"
+                  style={{ color: isActive ? '#ffffff' : '#e2e8f0' }}
                 >
                   {preset.name}
                 </Text>
-                <Text className={`text-sm mt-1 ${isActive ? 'text-blue-200' : 'text-slate-500'}`}>
+                <Text className="text-sm mt-1" style={{ color: isActive ? '#bfdbfe' : '#64748b' }}>
                   {valueLabel}
                 </Text>
               </TouchableOpacity>
@@ -174,7 +266,7 @@ export default function HomeScreen() {
           {process.env.EXPO_PUBLIC_USE_MOCK_BLE === 'true' && (
             <TouchableOpacity
               className="py-3 items-center"
-              onPress={() => ble.disconnect()}
+              onPress={() => ftms.disconnect()}
               testID="force-disconnect-button"
             >
               <Text className="text-slate-600 text-xs">Force Disconnect (test)</Text>
@@ -182,6 +274,50 @@ export default function HomeScreen() {
           )}
         </View>
       ) : null}
+
+      {showLog && debuggingEnabled && (
+        <View
+          style={{
+            height: 200,
+            backgroundColor: '#0a0a12',
+            borderTopWidth: 1,
+            borderTopColor: '#1e2a3a',
+          }}
+        >
+          <View className="flex-row justify-between items-center px-3 py-1">
+            <Text style={{ color: '#64748b', fontSize: 10 }}>BLE LOG</Text>
+            <TouchableOpacity onPress={() => setLogEntries([])}>
+              <Text style={{ color: '#64748b', fontSize: 10 }}>{t('home.log.clear')}</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView ref={logScrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: 8 }}>
+            {logEntries.length === 0 && (
+              <Text style={{ color: '#334155', fontSize: 11 }}>{t('home.log.empty')}</Text>
+            )}
+            {logEntries.map((entry) => (
+              <Text
+                key={entry.id}
+                style={{ color: '#94a3b8', fontSize: 11, fontFamily: 'monospace', marginBottom: 2 }}
+              >
+                <Text style={{ color: '#475569' }}>{entry.time} </Text>
+                <Text
+                  style={{
+                    color:
+                      entry.direction === '→'
+                        ? '#60a5fa'
+                        : entry.direction === '←'
+                          ? '#4ade80'
+                          : '#f59e0b',
+                  }}
+                >
+                  {entry.direction}
+                </Text>{' '}
+                {entry.message}
+              </Text>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <DevicePicker
         visible={showPicker}

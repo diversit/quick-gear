@@ -9,8 +9,7 @@ const nl = {
     connectButton: 'Verbinden',
     connectError: {
       title: 'Verbinding mislukt',
-      message:
-        'Kan geen verbinding maken. Controleer of Bluetooth aanstaat en de trainer aan is.',
+      message: 'Kan geen verbinding maken. Controleer of Bluetooth aanstaat en de trainer aan is.',
     },
     devicePicker: {
       title: 'Kies een trainer',
@@ -19,6 +18,10 @@ const nl = {
       retry: 'Opnieuw scannen',
       connectError: 'Verbinding mislukt. Kies opnieuw.',
       reconnectError: 'Kon niet verbinden met {{name}}, zoek opnieuw.',
+    },
+    log: {
+      clear: 'wis',
+      empty: 'Geen log entries.',
     },
   },
   settings: {
@@ -30,6 +33,11 @@ const nl = {
       resistance: 'Weerstand %',
       power: 'Watts',
     },
+    sections: {
+      buttons: 'Configureer Buttons',
+      other: 'Overig',
+    },
+    debugging: 'Debug logging',
   },
   presetDetail: {
     namePlaceholder: 'Naam',

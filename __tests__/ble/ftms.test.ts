@@ -1,4 +1,4 @@
-import { buildResistanceCommand, buildPowerCommand } from '../../src/ble/ftms';
+import { buildResistanceCommand, buildPowerCommand } from '../../src/ftms/commands';
 
 describe('buildResistanceCommand', () => {
   it('encodes 0% as wire value 0', () => {

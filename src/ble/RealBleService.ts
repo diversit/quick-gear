@@ -3,9 +3,6 @@ import { Buffer } from 'buffer';
 import { BleService } from './BleService';
 import { BleDevice, ConnectionState } from '../types';
 
-const FTMS_SERVICE_UUID = '00001826-0000-1000-8000-00805f9b34fb';
-const CONTROL_POINT_UUID = '00002ad9-0000-1000-8000-00805f9b34fb';
-
 const CONNECT_TIMEOUT_MS = 10_000;
 
 export class RealBleService implements BleService {
@@ -20,7 +17,11 @@ export class RealBleService implements BleService {
     this.listeners.forEach((cb) => cb(state));
   }
 
-  async scan(onDeviceFound: (device: BleDevice) => void): Promise<() => void> {
+  async scan(
+    serviceUuid: string,
+    onDeviceFound: (device: BleDevice) => void,
+    onScanError?: (error: Error) => void,
+  ): Promise<() => void> {
     if (this.scanning) return () => {};
 
     const bleState = await this.manager.state();
@@ -33,12 +34,12 @@ export class RealBleService implements BleService {
 
     const seenIds = new Set<string>();
 
-    this.manager.startDeviceScan([FTMS_SERVICE_UUID], null, (error, scannedDevice) => {
-      // Mid-scan BLE error (e.g. adapter turned off) — stop and surface 'disconnected'
+    this.manager.startDeviceScan([serviceUuid], null, (error, scannedDevice) => {
       if (error) {
         this.manager.stopDeviceScan();
         this.scanning = false;
         this.emit('disconnected');
+        onScanError?.(error);
         return;
       }
       if (!scannedDevice || seenIds.has(scannedDevice.id)) return;
@@ -60,7 +61,6 @@ export class RealBleService implements BleService {
   }
 
   async connectToDevice(deviceId: string): Promise<void> {
-    // Stop any active scan without emitting 'disconnected'
     if (this.scanning) {
       this.manager.stopDeviceScan();
       this.scanning = false;
@@ -83,6 +83,7 @@ export class RealBleService implements BleService {
             this.device = null;
             this.emit('disconnected');
           });
+
           this.emit('connected');
           resolve();
         })
@@ -102,14 +103,45 @@ export class RealBleService implements BleService {
     this.emit('disconnected');
   }
 
-  async writeCommand(command: Uint8Array): Promise<void> {
+  async readCharacteristic(serviceUuid: string, charUuid: string): Promise<Uint8Array> {
     if (!this.device) throw new Error('NOT_CONNECTED');
-    const base64 = Buffer.from(command).toString('base64');
-    await this.device.writeCharacteristicWithResponseForService(
-      FTMS_SERVICE_UUID,
-      CONTROL_POINT_UUID,
-      base64,
+    const char = await this.device.readCharacteristicForService(serviceUuid, charUuid);
+    if (!char.value) return new Uint8Array(0);
+    return new Uint8Array(Buffer.from(char.value, 'base64'));
+  }
+
+  async writeCharacteristic(
+    serviceUuid: string,
+    charUuid: string,
+    data: Uint8Array,
+  ): Promise<void> {
+    if (!this.device) throw new Error('NOT_CONNECTED');
+    const base64 = Buffer.from(data).toString('base64');
+    await this.device.writeCharacteristicWithResponseForService(serviceUuid, charUuid, base64);
+  }
+
+  subscribeCharacteristic(
+    serviceUuid: string,
+    charUuid: string,
+    callback: (data: Uint8Array | null, error: Error | null) => void,
+  ): () => void {
+    if (!this.device) throw new Error('NOT_CONNECTED');
+    const subscription = this.device.monitorCharacteristicForService(
+      serviceUuid,
+      charUuid,
+      (err, char) => {
+        if (err) {
+          callback(null, err);
+          return;
+        }
+        if (!char?.value) {
+          callback(null, null);
+          return;
+        }
+        callback(new Uint8Array(Buffer.from(char.value, 'base64')), null);
+      },
     );
+    return () => subscription.remove();
   }
 
   onConnectionStateChange(callback: (state: ConnectionState) => void): () => void {

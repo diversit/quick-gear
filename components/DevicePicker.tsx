@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useBle } from '../src/ble/BleContext';
+import { useFtms } from '../src/ble/BleContext';
 import { BleDevice } from '../src/types';
 
 function rssiToBars(rssi: number): number {
@@ -48,7 +48,7 @@ export function DevicePicker({
   onScanError,
 }: DevicePickerProps) {
   const { t } = useTranslation();
-  const ble = useBle();
+  const ftms = useFtms();
   const [devices, setDevices] = useState<BleDevice[]>([]);
   const [timedOut, setTimedOut] = useState(false);
   const stopScanRef = useRef<(() => void) | null>(null);
@@ -64,7 +64,7 @@ export function DevicePicker({
     scanTimeoutRef.current = setTimeout(() => setTimedOut(true), 15_000);
 
     try {
-      const stop = await ble.scan((device) => {
+      const stop = await ftms.scan((device) => {
         if (scanTimeoutRef.current) {
           clearTimeout(scanTimeoutRef.current);
           scanTimeoutRef.current = null;
@@ -83,7 +83,7 @@ export function DevicePicker({
       }
       onScanError();
     }
-  }, [ble, onScanError]);
+  }, [ftms, onScanError]);
 
   useEffect(() => {
     if (!visible) return;

@@ -3,14 +3,14 @@ import '../global.css';
 import '../src/i18n';
 import React from 'react';
 import { Stack } from 'expo-router';
-import { BleProvider, createBleService } from '../src/ble/BleContext';
+import { FtmsProvider, createFtmsService } from '../src/ble/BleContext';
 
-const bleService = createBleService();
+const ftmsService = createFtmsService();
 
 export default function RootLayout() {
   return (
-    <BleProvider service={bleService}>
+    <FtmsProvider service={ftmsService}>
       <Stack screenOptions={{ headerShown: false }} />
-    </BleProvider>
+    </FtmsProvider>
   );
 }

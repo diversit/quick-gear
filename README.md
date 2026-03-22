@@ -2,8 +2,16 @@
 
 A standalone iPhone app that controls the resistance of a Zwift Hub indoor trainer via Bluetooth (FTMS protocol), so you can use Apple Fitness+ without a separate cycling app.
 
+## Features
+
+- **5 preset buttons** — one tap sets the trainer to a predefined resistance level or wattage target.
+- **Resistance or power control** — each preset can be configured as either a resistance percentage (0–100%) or a wattage target (watts), depending on your preference.
+- **Live RPM and Watts display** — instantaneous cadence and power are shown above the preset buttons, but only if the connected trainer reports support for those metrics.
+- **Device memory** — the app remembers the last connected trainer and reconnects automatically on the next launch.
+
 ## Requirements
 
+- iPhone 6s or later, running **iOS 15.1 or higher**
 - macOS with [Xcode](https://developer.apple.com/xcode/) installed
 - Node.js 18+
 - CocoaPods (for the iOS native build)
@@ -54,7 +62,15 @@ maestro test .maestro/ # E2E tests (requires simulator build with mock BLE)
 ## Architecture
 
 - **BLE layer** — `src/ble/BleService.ts` defines the interface. `RealBleService` uses `react-native-ble-plx`; `MockBleService` is an in-memory mock for tests.
-- **Screens** — expo-router with file-based routing (`app/`)
+- **Screens** — expo-router with file-based routing (`app/`). All files inside `app/` are automatically treated as routes — this is why screens live there and not in `src/`. Moving them would break navigation.
 - **Presets** — 5 configurable resistance or power targets, stored in AsyncStorage
 - **i18n** — Dutch translations via `i18next` (`src/i18n/nl.ts`)
 - **Styling** — NativeWind v4 (Tailwind CSS for React Native)
+
+### Folder structure
+
+| Folder | Purpose |
+|---|---|
+| `app/` | Screens (routes). Governed by expo-router — do not move screen files out of here. |
+| `src/` | Reusable logic: BLE layer, FTMS protocol, stores, types, i18n. |
+| `components/` | Reusable UI components shared across screens. |

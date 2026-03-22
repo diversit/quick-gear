@@ -15,9 +15,9 @@ Replace the current auto-connect flow (first FTMS device found wins) with a user
 
 ```ts
 export interface BleDevice {
-  id: string    // iOS peripheral UUID
-  name: string  // advertised device name; falls back to the peripheral ID if no name is advertised
-  rssi: number  // signal strength in dBm (e.g. -55)
+  id: string; // iOS peripheral UUID
+  name: string; // advertised device name; falls back to the peripheral ID if no name is advertised
+  rssi: number; // signal strength in dBm (e.g. -55)
 }
 ```
 
@@ -29,12 +29,12 @@ export interface BleDevice {
 export type ConnectionState = 'disconnected' | 'scanning' | 'connecting' | 'connected';
 ```
 
-| Value | Meaning |
-|---|---|
-| `'disconnected'` | Idle, no active scan or connection |
-| `'scanning'` | Actively scanning for nearby devices (picker sheet is open) |
-| `'connecting'` | Connecting to a specific known device |
-| `'connected'` | Connected and ready |
+| Value            | Meaning                                                     |
+| ---------------- | ----------------------------------------------------------- |
+| `'disconnected'` | Idle, no active scan or connection                          |
+| `'scanning'`     | Actively scanning for nearby devices (picker sheet is open) |
+| `'connecting'`   | Connecting to a specific known device                       |
+| `'connected'`    | Connected and ready                                         |
 
 ---
 
@@ -68,6 +68,7 @@ connectToDevice(deviceId: string): Promise<void>
 `disconnect()`, `writeCommand()`, and `onConnectionStateChange()` remain unchanged.
 
 **Stop function vs `connectToDevice` — which to use when:**
+
 - When the user **selects a device**: call `connectToDevice(id)` directly. Do NOT call the stop function first. `connectToDevice()` stops the scan internally without emitting `'disconnected'`, avoiding a state flash.
 - When the user **dismisses the sheet without selecting**: call the stop function. This stops the scan and emits `'disconnected'`.
 
@@ -85,12 +86,12 @@ New module, same pattern as `src/store/presets.ts`. Stores both ID and name so t
 
 ```ts
 export interface StoredDevice {
-  id: string
-  name: string
+  id: string;
+  name: string;
 }
 
-export function loadLastDevice(): Promise<StoredDevice | null>
-export function saveLastDevice(device: StoredDevice): Promise<void>
+export function loadLastDevice(): Promise<StoredDevice | null>;
+export function saveLastDevice(device: StoredDevice): Promise<void>;
 ```
 
 AsyncStorage key: `lastDevice` (JSON-serialised `StoredDevice`). Returns `null` if nothing is stored or if stored data is malformed.
@@ -107,18 +108,19 @@ A bottom sheet rendered inside `app/index.tsx` (no new route). Implemented as a 
 
 ### Home screen layout per connection state
 
-| State | Connect button | Preset grid |
-|---|---|---|
-| `'disconnected'` | Visible and enabled | Hidden |
-| `'scanning'` | Hidden (sheet is open) | Hidden |
-| `'connecting'` | Hidden | Visible but all buttons disabled |
-| `'connected'` | Hidden | Visible and enabled |
+| State            | Connect button         | Preset grid                      |
+| ---------------- | ---------------------- | -------------------------------- |
+| `'disconnected'` | Visible and enabled    | Hidden                           |
+| `'scanning'`     | Hidden (sheet is open) | Hidden                           |
+| `'connecting'`   | Hidden                 | Visible but all buttons disabled |
+| `'connected'`    | Hidden                 | Visible and enabled              |
 
 While `'connecting'`, the preset grid is shown so the layout does not shift when the connection completes, but buttons are disabled because no device is ready yet.
 
 ### Auto-connect on mount
 
 In `app/index.tsx`, a `useEffect` with an empty dependency array runs on mount:
+
 1. Calls `loadLastDevice()`.
 2. If a stored device exists, calls `connectToDevice(id)` immediately.
 3. Connection state → `'connecting'`; on success → `'connected'`; on failure → `'disconnected'`, then the picker sheet opens automatically (see "Startup with remembered device" below).
@@ -141,6 +143,7 @@ In `app/index.tsx`, a `useEffect` with an empty dependency array runs on mount:
 3. **Failure (10 s timeout or BLE error):** bottom sheet opens with a banner: `"Kon niet verbinden met [naam], zoek opnieuw."` (`testID="reconnect-error-banner"`). `scan()` called. State → `'scanning'`.
 
 **Timeout values:**
+
 - Auto-reconnect (`connectToDevice` to a known device): **10 s** — device is known; if unreachable in 10 s it is likely out of range.
 - Scan timeout (no devices found during normal scan): **15 s** — discovery takes longer as the app waits for advertisements.
 
@@ -156,13 +159,13 @@ If 15 s pass with no devices found, the spinner is replaced with "Geen apparaten
 
 ## Error Handling
 
-| Situation | Behaviour |
-|---|---|
-| Bluetooth off (detected in `scan()`) | Alert, sheet does not open, state stays `'disconnected'` |
-| Scan timeout (15 s, no devices found) | Sheet shows "Geen apparaten gevonden" + "Opnieuw scannen" button |
-| Connection fails after selection | Sheet re-opens, error banner shown, `scan()` called again |
-| Auto-reconnect failure (10 s) | Sheet opens, reconnect error banner shown, `scan()` called |
-| Device disappears mid-scan | Not removed from list (react-native-ble-plx has no lost-device callback; deferred to future enhancement) |
+| Situation                             | Behaviour                                                                                                |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Bluetooth off (detected in `scan()`)  | Alert, sheet does not open, state stays `'disconnected'`                                                 |
+| Scan timeout (15 s, no devices found) | Sheet shows "Geen apparaten gevonden" + "Opnieuw scannen" button                                         |
+| Connection fails after selection      | Sheet re-opens, error banner shown, `scan()` called again                                                |
+| Auto-reconnect failure (10 s)         | Sheet opens, reconnect error banner shown, `scan()` called                                               |
+| Device disappears mid-scan            | Not removed from list (react-native-ble-plx has no lost-device callback; deferred to future enhancement) |
 
 `connectToDevice()` rejection is caught by the caller (`app/index.tsx`), which re-opens the sheet and calls `scan()`.
 
@@ -229,6 +232,7 @@ Retained unchanged for existing Maestro tests.
 ### E2E (Maestro)
 
 Required `testID` values:
+
 - `device-picker-sheet` — the bottom sheet modal
 - `device-picker-backdrop` — backdrop tap target
 - `scanner-loading` — loading spinner
@@ -238,9 +242,11 @@ Required `testID` values:
 - `retry-scan-button` — "Opnieuw scannen" button
 
 **Updated flows:**
+
 - Existing connect flow: tap "Verbinden" → wait for `device-picker-sheet` → tap `device-row-mock-1` → assert connected state.
 
 **New flows:**
+
 - Auto-reconnect success: pre-seed AsyncStorage with `lastDevice = { id: "mock-1", name: "Mock Trainer 1" }` before launch → assert connected state without sheet appearing.
 - Auto-reconnect failure: pre-seed `lastDevice` + launch with `EXPO_PUBLIC_MOCK_CONNECT_FAIL=true` → assert `reconnect-error-banner` visible → assert `device-picker-sheet` visible.
 - Scan timeout: configure mock to never call `onDeviceFound` (a separate env var `EXPO_PUBLIC_MOCK_NO_DEVICES=true` makes `scan()` emit no devices) → wait for `retry-scan-button` → assert visible.

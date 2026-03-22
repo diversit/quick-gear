@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loadPresets, savePresets } from '../../src/store/presets';
-import { DEFAULT_PRESETS } from '../../src/store/defaults';
+import { loadPresets, savePresets, DEFAULT_PRESETS } from '../../src/store/presets';
 import { Preset } from '../../src/types';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({

@@ -15,6 +15,7 @@
 ## File Map
 
 **New files:**
+
 - `src/store/device.ts` — `loadLastDevice()` / `saveLastDevice()` using AsyncStorage
 - `__tests__/store/device.test.ts` — unit tests for device storage
 - `components/DevicePicker.tsx` — bottom sheet component with scan lifecycle
@@ -25,6 +26,7 @@
 - `.maestro/auto-reconnect-failure.yaml` — new E2E flow: remembered device fails, picker opens
 
 **Modified files:**
+
 - `src/types.ts` — add `BleDevice`; add `'connecting'` to `ConnectionState`
 - `src/ble/BleService.ts` — replace `connect()` with `scan()` + `connectToDevice()`
 - `src/ble/MockBleService.ts` — implement new interface; add `simulateConnectFailure()`
@@ -36,6 +38,7 @@
 - `.maestro/select-preset.yaml` — update to go through picker
 
 **Not modified:**
+
 - `.maestro/open-settings.yaml` — safe: `launchApp` clears AsyncStorage, auto-connect never fires
 - `.maestro/edit-preset.yaml` — same reason
 
@@ -44,6 +47,7 @@
 ## Task 1: Update types
 
 **Files:**
+
 - Modify: `src/types.ts`
 
 - [ ] **Step 1: Add `BleDevice` and extend `ConnectionState`**
@@ -56,9 +60,9 @@
   export type ConnectionState = 'disconnected' | 'scanning' | 'connecting' | 'connected';
 
   export interface BleDevice {
-    id: string    // iOS peripheral UUID
-    name: string  // advertised name; falls back to peripheral ID if absent
-    rssi: number  // signal strength in dBm
+    id: string; // iOS peripheral UUID
+    name: string; // advertised name; falls back to peripheral ID if absent
+    rssi: number; // signal strength in dBm
   }
 
   export interface Preset {
@@ -89,6 +93,7 @@
 ## Task 2: Update BleService interface
 
 **Files:**
+
 - Modify: `src/ble/BleService.ts`
 
 - [ ] **Step 1: Replace `connect()` with `scan()` and `connectToDevice()`**
@@ -143,6 +148,7 @@
 ## Task 3: Update MockBleService
 
 **Files:**
+
 - Modify: `src/ble/MockBleService.ts`
 
 - [ ] **Step 1: Rewrite MockBleService**
@@ -183,16 +189,10 @@
 
       if (!noDevices) {
         timers.push(
-          setTimeout(
-            () => onDeviceFound({ id: 'mock-1', name: 'Mock Trainer 1', rssi: -55 }),
-            500,
-          ),
+          setTimeout(() => onDeviceFound({ id: 'mock-1', name: 'Mock Trainer 1', rssi: -55 }), 500),
         );
         timers.push(
-          setTimeout(
-            () => onDeviceFound({ id: 'mock-2', name: 'Mock Trainer 2', rssi: -75 }),
-            800,
-          ),
+          setTimeout(() => onDeviceFound({ id: 'mock-2', name: 'Mock Trainer 2', rssi: -75 }), 800),
         );
       }
 
@@ -256,6 +256,7 @@
 ## Task 4: Device storage — tests then implementation
 
 **Files:**
+
 - Create: `__tests__/store/device.test.ts`
 - Create: `src/store/device.ts`
 
@@ -374,6 +375,7 @@
 ## Task 5: i18n keys
 
 **Files:**
+
 - Modify: `src/i18n/nl.ts`
 
 - [ ] **Step 1: Update translations**
@@ -446,6 +448,7 @@
 ## Task 6: Update RealBleService
 
 **Files:**
+
 - Modify: `src/ble/RealBleService.ts`
 
 - [ ] **Step 1: Rewrite RealBleService**
@@ -603,6 +606,7 @@
 ## Task 7: DevicePicker component
 
 **Files:**
+
 - Create: `components/DevicePicker.tsx`
 
 - [ ] **Step 1: Create the component**
@@ -749,7 +753,13 @@
           testID="device-picker-sheet"
         >
           <Text
-            style={{ color: '#e2e8f0', fontSize: 18, fontWeight: 'bold', textAlign: 'center', marginBottom: 16 }}
+            style={{
+              color: '#e2e8f0',
+              fontSize: 18,
+              fontWeight: 'bold',
+              textAlign: 'center',
+              marginBottom: 16,
+            }}
           >
             {t('home.devicePicker.title')}
           </Text>
@@ -785,11 +795,18 @@
             <View style={{ alignItems: 'center', marginVertical: 24, gap: 12 }}>
               <Text style={{ color: '#94a3b8' }}>{t('home.devicePicker.noDevices')}</Text>
               <TouchableOpacity
-                style={{ backgroundColor: '#1d4ed8', paddingVertical: 12, paddingHorizontal: 32, borderRadius: 12 }}
+                style={{
+                  backgroundColor: '#1d4ed8',
+                  paddingVertical: 12,
+                  paddingHorizontal: 32,
+                  borderRadius: 12,
+                }}
                 onPress={startScan}
                 testID="retry-scan-button"
               >
-                <Text style={{ color: '#fff', fontWeight: 'bold' }}>{t('home.devicePicker.retry')}</Text>
+                <Text style={{ color: '#fff', fontWeight: 'bold' }}>
+                  {t('home.devicePicker.retry')}
+                </Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -810,7 +827,9 @@
               onPress={() => handleSelect(device)}
               testID={`device-row-${device.id}`}
             >
-              <Text style={{ color: '#e2e8f0', fontWeight: 'bold', fontSize: 16 }}>{device.name}</Text>
+              <Text style={{ color: '#e2e8f0', fontWeight: 'bold', fontSize: 16 }}>
+                {device.name}
+              </Text>
               <RssiBars rssi={device.rssi} />
             </TouchableOpacity>
           ))}
@@ -842,6 +861,7 @@
 ## Task 8: Update Home screen
 
 **Files:**
+
 - Modify: `app/index.tsx`
 
 - [ ] **Step 1: Rewrite `app/index.tsx`**
@@ -1079,6 +1099,7 @@
 ## Task 9: Update Maestro E2E flows
 
 **Files:**
+
 - Create: `.maestro/_connect.yaml`
 - Create: `.maestro/sheet-dismissed.yaml`
 - Modify: `.maestro/connect.yaml`
@@ -1094,13 +1115,13 @@
   ```yaml
   # Reusable sub-flow: tap connect button, pick first device, assert connected.
   - tapOn:
-      id: "connect-button"
+      id: 'connect-button'
   - assertVisible:
-      id: "device-picker-sheet"
+      id: 'device-picker-sheet'
   - tapOn:
-      id: "device-row-mock-1"
+      id: 'device-row-mock-1'
   - assertVisible:
-      text: "VERBONDEN"
+      text: 'VERBONDEN'
   ```
 
 - [ ] **Step 2: Update connect.yaml**
@@ -1110,7 +1131,7 @@
   ---
   - launchApp
   - assertVisible:
-      text: "NIET VERBONDEN"
+      text: 'NIET VERBONDEN'
   - runFlow: .maestro/_connect.yaml
   ```
 
@@ -1122,9 +1143,9 @@
   - launchApp
   - runFlow: .maestro/_connect.yaml
   - tapOn:
-      id: "force-disconnect-button"
+      id: 'force-disconnect-button'
   - assertVisible:
-      text: "NIET VERBONDEN"
+      text: 'NIET VERBONDEN'
   ```
 
 - [ ] **Step 4: Update select-preset.yaml**
@@ -1135,13 +1156,13 @@
   - launchApp
   - runFlow: .maestro/_connect.yaml
   - assertVisible:
-      id: "preset-button-3"
+      id: 'preset-button-3'
   - tapOn:
-      id: "preset-button-3"
+      id: 'preset-button-3'
   - assertVisible:
-      id: "preset-button-3"
+      id: 'preset-button-3'
   - assertNotVisible:
-      id: "connect-button"
+      id: 'connect-button'
   ```
 
 - [ ] **Step 5: Create sheet-dismissed flow**
@@ -1153,17 +1174,17 @@
   ---
   - launchApp
   - assertVisible:
-      text: "NIET VERBONDEN"
+      text: 'NIET VERBONDEN'
   - tapOn:
-      id: "connect-button"
+      id: 'connect-button'
   - assertVisible:
-      id: "device-picker-sheet"
+      id: 'device-picker-sheet'
   - tapOn:
-      id: "device-picker-backdrop"
+      id: 'device-picker-backdrop'
   - assertNotVisible:
-      id: "device-picker-sheet"
+      id: 'device-picker-sheet'
   - assertVisible:
-      text: "NIET VERBONDEN"
+      text: 'NIET VERBONDEN'
   ```
 
 - [ ] **Step 6: Create scan-timeout flow**
@@ -1175,17 +1196,17 @@
   ```yaml
   appId: nl.diversit.zwifthubcontrol
   env:
-    EXPO_PUBLIC_MOCK_NO_DEVICES: "true"
+    EXPO_PUBLIC_MOCK_NO_DEVICES: 'true'
   ---
   - launchApp:
       arguments:
-        EXPO_PUBLIC_MOCK_NO_DEVICES: "true"
+        EXPO_PUBLIC_MOCK_NO_DEVICES: 'true'
   - tapOn:
-      id: "connect-button"
+      id: 'connect-button'
   - assertVisible:
-      id: "device-picker-sheet"
+      id: 'device-picker-sheet'
   - assertVisible:
-      id: "retry-scan-button"
+      id: 'retry-scan-button'
   ```
 
 - [ ] **Step 7: Create auto-reconnect-success flow**
@@ -1205,9 +1226,9 @@
   - stopApp
   - launchApp
   - assertNotVisible:
-      id: "device-picker-sheet"
+      id: 'device-picker-sheet'
   - assertVisible:
-      text: "VERBONDEN"
+      text: 'VERBONDEN'
   ```
 
 - [ ] **Step 8: Create auto-reconnect-failure flow**
@@ -1227,11 +1248,11 @@
   - stopApp
   - launchApp:
       arguments:
-        EXPO_PUBLIC_MOCK_CONNECT_FAIL: "true"
+        EXPO_PUBLIC_MOCK_CONNECT_FAIL: 'true'
   - assertVisible:
-      id: "reconnect-error-banner"
+      id: 'reconnect-error-banner'
   - assertVisible:
-      id: "device-picker-sheet"
+      id: 'device-picker-sheet'
   ```
 
 - [ ] **Step 9: Commit**

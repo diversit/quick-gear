@@ -4,9 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Slider from '@react-native-community/slider';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Switch } from '../../components/ui/switch';
 import { loadPresets, savePresets } from '../../src/store/presets';
-import { Preset, PresetType } from '../../src/types';
+import { Preset } from '../../src/types';
 
 export default function PresetDetailScreen() {
   const { t } = useTranslation();
@@ -78,31 +77,6 @@ export default function PresetDetailScreen() {
           placeholderTextColor="#475569"
           testID="preset-name-input"
         />
-
-        {/* Type toggle using React Native Reusables Switch */}
-        <View className="flex-row items-center gap-3">
-          <Text
-            className={`text-base font-semibold ${!isResistance ? 'text-slate-500' : 'text-slate-200'}`}
-          >
-            {t('settings.presetTypes.resistance')}
-          </Text>
-          <Switch
-            checked={!isResistance}
-            onCheckedChange={(isPower) =>
-              setPreset({
-                ...preset,
-                type: (isPower ? 'power' : 'resistance') as PresetType,
-                value: isPower ? 200 : 50,
-              })
-            }
-            testID="type-switch"
-          />
-          <Text
-            className={`text-base font-semibold ${isResistance ? 'text-slate-500' : 'text-slate-200'}`}
-          >
-            {t('settings.presetTypes.power')}
-          </Text>
-        </View>
 
         {/* Value display */}
         <Text className="text-blue-400 text-5xl font-black text-center">
