@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Switch } from '../../components/ui/switch';
-import { loadPresets, savePresets } from '../../src/store/presets';
+import { loadPresets, savePresets, PRESET_TRANSLATION_KEYS } from '../../src/store/presets';
 import { loadDebuggingEnabled, saveDebuggingEnabled } from '../../src/store/settings';
 import { Preset, PresetType } from '../../src/types';
 
@@ -52,6 +52,7 @@ export default function SettingsScreen() {
     await saveDebuggingEnabled(enabled);
   }, []);
 
+  const presetName = (p: Preset) => p.name ?? t(PRESET_TRANSLATION_KEYS[p.id]);
   const valueLabel = (p: Preset) =>
     p.type === 'resistance'
       ? `${p.value}${t('settings.resistanceUnit')}`
@@ -106,7 +107,7 @@ export default function SettingsScreen() {
               testID={`preset-row-${item.id}`}
             >
               <View>
-                <Text className="text-slate-200 text-base font-bold">{item.name}</Text>
+                <Text className="text-slate-200 text-base font-bold">{presetName(item)}</Text>
                 <Text className="text-slate-500 text-sm mt-0.5">{valueLabel(item)}</Text>
               </View>
               <Text className="text-slate-500 text-xl">›</Text>

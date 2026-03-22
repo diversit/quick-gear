@@ -39,6 +39,15 @@ const nl = {
     },
     debugging: 'Debug logging',
   },
+  presets: {
+    defaults: {
+      veryEasy: 'Heel makkelijk',
+      easy: 'Makkelijk',
+      normal: 'Normaal',
+      hard: 'Zwaar',
+      harder: 'Zwaarder',
+    },
+  },
   presetDetail: {
     namePlaceholder: 'Naam',
     resistanceLabel: 'Weerstand',

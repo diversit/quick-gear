@@ -4,13 +4,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useFtms } from '../src/ble/BleContext';
-import { loadPresets } from '../src/store/presets';
+import { loadPresets, PRESET_TRANSLATION_KEYS } from '../src/store/presets';
 import { loadLastDevice, saveLastDevice } from '../src/store/device';
 import { loadDebuggingEnabled } from '../src/store/settings';
 
 const LOG_MAX_ENTRIES = 200;
 import { DevicePicker } from '../components/DevicePicker';
-import { BikeData, BleDevice, BleLogEntry, ConnectionState, DeviceFeatures, Preset } from '../src/types';
+import {
+  BikeData,
+  BleDevice,
+  BleLogEntry,
+  ConnectionState,
+  DeviceFeatures,
+  Preset,
+} from '../src/types';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -23,7 +30,10 @@ export default function HomeScreen() {
   const [reconnectErrorName, setReconnectErrorName] = useState<string | null>(null);
   const [connectedDeviceName, setConnectedDeviceName] = useState<string | null>(null);
   const [bikeData, setBikeData] = useState<BikeData>({ rpm: null, watts: null });
-  const [deviceFeatures, setDeviceFeatures] = useState<DeviceFeatures>({ supportsRpm: false, supportsWatts: false });
+  const [deviceFeatures, setDeviceFeatures] = useState<DeviceFeatures>({
+    supportsRpm: false,
+    supportsWatts: false,
+  });
   const [logEntries, setLogEntries] = useState<BleLogEntry[]>([]);
   const [showLog, setShowLog] = useState(false);
   const [debuggingEnabled, setDebuggingEnabled] = useState(false);
@@ -219,7 +229,7 @@ export default function HomeScreen() {
               )}
             </View>
           )}
-          {[...presets].reverse().map((preset) => {
+          {[...presets].map((preset) => {
             const isActive = preset.id === activePresetId;
             const valueLabel =
               preset.type === 'resistance'
@@ -248,13 +258,13 @@ export default function HomeScreen() {
                 }}
                 disabled={presetsDisabled}
                 testID={`preset-button-${preset.id}`}
-                accessibilityLabel={preset.name}
+                accessibilityLabel={preset.name ?? t(PRESET_TRANSLATION_KEYS[preset.id])}
               >
                 <Text
                   className="text-xl font-extrabold"
                   style={{ color: isActive ? '#ffffff' : '#e2e8f0' }}
                 >
-                  {preset.name}
+                  {preset.name ?? t(PRESET_TRANSLATION_KEYS[preset.id])}
                 </Text>
                 <Text className="text-sm mt-1" style={{ color: isActive ? '#bfdbfe' : '#64748b' }}>
                   {valueLabel}

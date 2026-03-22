@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loadPresets, savePresets, DEFAULT_PRESETS } from '../../src/store/presets';
+import { loadPresets, savePresets, getDefaultPresets } from '../../src/store/presets';
 import { Preset } from '../../src/types';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -16,13 +16,13 @@ describe('loadPresets', () => {
   it('returns default presets when storage is empty', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
     const presets = await loadPresets();
-    expect(presets).toEqual(DEFAULT_PRESETS);
+    expect(presets).toEqual(getDefaultPresets());
   });
 
   it('returns stored presets when they exist', async () => {
     const stored: Preset[] = [
       { id: 1, name: 'Custom', type: 'power', value: 200 },
-      ...DEFAULT_PRESETS.slice(1),
+      ...getDefaultPresets().slice(1),
     ];
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify(stored));
     const presets = await loadPresets();
@@ -33,7 +33,7 @@ describe('loadPresets', () => {
 
 describe('savePresets', () => {
   it('persists presets as JSON', async () => {
-    await savePresets(DEFAULT_PRESETS);
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith('presets', JSON.stringify(DEFAULT_PRESETS));
+    await savePresets(getDefaultPresets());
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('presets', JSON.stringify(getDefaultPresets()));
   });
 });

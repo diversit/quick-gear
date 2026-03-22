@@ -10,7 +10,7 @@ export interface BleDevice {
 
 export interface Preset {
   id: number; // 1–5
-  name: string;
+  name?: string; // user-customised label; absent = use translated default for this id
   type: PresetType;
   value: number; // 0–100 for resistance; 50–500 for power (watts)
 }

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Slider from '@react-native-community/slider';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { loadPresets, savePresets } from '../../src/store/presets';
+import { loadPresets, savePresets, PRESET_TRANSLATION_KEYS } from '../../src/store/presets';
 import { Preset } from '../../src/types';
 
 export default function PresetDetailScreen() {
@@ -72,8 +72,9 @@ export default function PresetDetailScreen() {
         </Text>
         <TextInput
           className="bg-[#1e2a3a] text-slate-200 text-lg font-bold rounded-xl px-4 py-3"
-          value={preset.name}
-          onChangeText={(name) => setPreset({ ...preset, name })}
+          value={preset.name ?? ''}
+          placeholder={t(PRESET_TRANSLATION_KEYS[preset.id])}
+          onChangeText={(text) => setPreset({ ...preset, name: text || undefined })}
           placeholderTextColor="#475569"
           testID="preset-name-input"
         />
