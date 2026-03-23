@@ -6,6 +6,10 @@ Currently tested and compatible with these devices:
 
 - Zwift Hub
 
+Compatible with:
+
+- iPhone 6s or later, running **iOS 15.1 or higher**
+
 ## Features
 
 - **5 preset buttons** — one tap sets the trainer to a predefined resistance level or wattage target.
@@ -13,14 +17,15 @@ Currently tested and compatible with these devices:
 - **Live RPM and Watts display** — instantaneous cadence and power are shown above the preset buttons, but only if the connected trainer reports support for those metrics.
 - **Device memory** — the app remembers the last connected trainer and reconnects automatically on the next launch.
 
-## Requirements
+## Development
 
-- iPhone 6s or later, running **iOS 15.1 or higher**
+### Requirements
+
 - macOS with [Xcode](https://developer.apple.com/xcode/) installed
 - Node.js 18+
 - CocoaPods (for the iOS native build)
 
-## Setup
+### Setup
 
 ```bash
 # 1. Install CocoaPods (once)
@@ -30,7 +35,7 @@ brew install cocoapods
 npm install
 ```
 
-## Running on iPhone
+### Running on iPhone
 
 Connect your iPhone via USB, trust the computer when prompted, then run:
 
@@ -42,7 +47,7 @@ The first build takes ~5 minutes. The app is automatically installed and launche
 
 > The app requires Bluetooth permission. Grant it when prompted on first launch.
 
-## Development without a physical trainer
+### Development without a physical trainer
 
 Start a dev server with a simulated BLE connection:
 
@@ -52,7 +57,7 @@ EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start
 
 Open the app via Expo Go or a simulator. Two fake devices appear in the picker so you can test the UI without a trainer.
 
-## Commands
+### Commands
 
 ```bash
 npm test               # Unit tests (Jest)
@@ -63,7 +68,7 @@ npm run format:check   # Check formatting (CI)
 maestro test .maestro/ # E2E tests (requires simulator build with mock BLE)
 ```
 
-## Architecture
+### Architecture
 
 - **BLE layer** — `src/ble/BleService.ts` defines the interface. `RealBleService` uses `react-native-ble-plx`; `MockBleService` is an in-memory mock for tests.
 - **Screens** — expo-router with file-based routing (`app/`). All files inside `app/` are automatically treated as routes — this is why screens live there and not in `src/`. Moving them would break navigation.
@@ -71,7 +76,7 @@ maestro test .maestro/ # E2E tests (requires simulator build with mock BLE)
 - **i18n** — Dutch translations via `i18next` (`src/i18n/nl.ts`)
 - **Styling** — NativeWind v4 (Tailwind CSS for React Native)
 
-### Folder structure
+#### Folder structure
 
 | Folder        | Purpose                                                                           |
 | ------------- | --------------------------------------------------------------------------------- |
