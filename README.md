@@ -1,6 +1,10 @@
 # Quick Gear
 
-A standalone iPhone app that controls the resistance of a Zwift Hub indoor trainer via Bluetooth (FTMS protocol), so you can use Apple Fitness+ without a separate cycling app.
+A standalone iPhone app that controls the resistance of an indoor smart trainer via Bluetooth (FTMS protocol), so you can use Apple Fitness+ without a separate cycling app.
+
+Currently tested and compatible with these devices:
+
+- Zwift Hub
 
 ## Features
 
@@ -69,8 +73,8 @@ maestro test .maestro/ # E2E tests (requires simulator build with mock BLE)
 
 ### Folder structure
 
-| Folder | Purpose |
-|---|---|
-| `app/` | Screens (routes). Governed by expo-router — do not move screen files out of here. |
-| `src/` | Reusable logic: BLE layer, FTMS protocol, stores, types, i18n. |
-| `components/` | Reusable UI components shared across screens. |
+| Folder        | Purpose                                                                           |
+| ------------- | --------------------------------------------------------------------------------- |
+| `app/`        | Screens (routes). Governed by expo-router — do not move screen files out of here. |
+| `src/`        | Reusable logic: BLE layer, FTMS protocol, stores, types, i18n.                    |
+| `components/` | Reusable UI components shared across screens.                                     |
