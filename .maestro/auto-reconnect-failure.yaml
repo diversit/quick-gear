@@ -1,4 +1,4 @@
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 ---
 # Step 1: Connect normally so lastDevice is saved
 - launchApp:

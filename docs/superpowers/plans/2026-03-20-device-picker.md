@@ -1127,7 +1127,7 @@
 - [ ] **Step 2: Update connect.yaml**
 
   ```yaml
-  appId: nl.diversit.zwifthubcontrol
+  appId: nl.diversit.quickgear
   ---
   - launchApp
   - assertVisible:
@@ -1138,7 +1138,7 @@
 - [ ] **Step 3: Update disconnect.yaml**
 
   ```yaml
-  appId: nl.diversit.zwifthubcontrol
+  appId: nl.diversit.quickgear
   ---
   - launchApp
   - runFlow: .maestro/_connect.yaml
@@ -1151,7 +1151,7 @@
 - [ ] **Step 4: Update select-preset.yaml**
 
   ```yaml
-  appId: nl.diversit.zwifthubcontrol
+  appId: nl.diversit.quickgear
   ---
   - launchApp
   - runFlow: .maestro/_connect.yaml
@@ -1170,7 +1170,7 @@
   Create `.maestro/sheet-dismissed.yaml`:
 
   ```yaml
-  appId: nl.diversit.zwifthubcontrol
+  appId: nl.diversit.quickgear
   ---
   - launchApp
   - assertVisible:
@@ -1194,7 +1194,7 @@
   Create `.maestro/scan-timeout.yaml`:
 
   ```yaml
-  appId: nl.diversit.zwifthubcontrol
+  appId: nl.diversit.quickgear
   env:
     EXPO_PUBLIC_MOCK_NO_DEVICES: 'true'
   ---
@@ -1216,7 +1216,7 @@
   Create `.maestro/auto-reconnect-success.yaml`:
 
   ```yaml
-  appId: nl.diversit.zwifthubcontrol
+  appId: nl.diversit.quickgear
   ---
   # Step 1: Connect normally so lastDevice is saved to AsyncStorage
   - launchApp:
@@ -1238,7 +1238,7 @@
   Create `.maestro/auto-reconnect-failure.yaml`:
 
   ```yaml
-  appId: nl.diversit.zwifthubcontrol
+  appId: nl.diversit.quickgear
   ---
   # Step 1: Connect normally so lastDevice is saved
   - launchApp:

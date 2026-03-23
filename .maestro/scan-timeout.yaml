@@ -1,4 +1,4 @@
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 env:
   EXPO_PUBLIC_MOCK_NO_DEVICES: "true"
 ---

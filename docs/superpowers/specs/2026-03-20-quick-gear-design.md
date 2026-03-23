@@ -1,4 +1,4 @@
-# ZwiftHub Control — Design Spec
+# Quick Gear — Design Spec
 
 **Date:** 2026-03-20
 **Status:** Approved

@@ -1,4 +1,4 @@
-# ZwiftHub Control
+# Quick Gear
 
 A standalone iPhone app that controls the resistance of a Zwift Hub indoor trainer via Bluetooth (FTMS protocol), so you can use Apple Fitness+ without a separate cycling app.
 

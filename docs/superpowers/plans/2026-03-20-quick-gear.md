@@ -1,4 +1,4 @@
-# ZwiftHub Control — Implementation Plan
+# Quick Gear — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -121,14 +121,14 @@ Replace `app.json`:
 ```json
 {
   "expo": {
-    "name": "ZwiftHub Control",
-    "slug": "zwifthub-control",
+    "name": "Quick Gear",
+    "slug": "quick-gear",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "zwifthub",
+    "scheme": "quickgear",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "nl.diversit.zwifthubcontrol",
+      "bundleIdentifier": "nl.diversit.quickgear",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
         "NSBluetoothPeripheralUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
@@ -1440,7 +1440,7 @@ EXPO_PUBLIC_USE_MOCK_BLE=true npx expo run:ios --simulator
 - [ ] **Step 3: Create `.maestro/connect.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 ---
 - launchApp
 - assertVisible:
@@ -1454,7 +1454,7 @@ appId: nl.diversit.zwifthubcontrol
 - [ ] **Step 4: Create `.maestro/select-preset.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 ---
 - launchApp
 - tapOn:
@@ -1470,7 +1470,7 @@ appId: nl.diversit.zwifthubcontrol
 - [ ] **Step 5: Create `.maestro/disconnect.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 ---
 - launchApp
 - tapOn:
@@ -1486,7 +1486,7 @@ appId: nl.diversit.zwifthubcontrol
 - [ ] **Step 6: Create `.maestro/open-settings.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 ---
 - launchApp
 - tapOn:
@@ -1506,7 +1506,7 @@ appId: nl.diversit.zwifthubcontrol
 - [ ] **Step 7: Create `.maestro/edit-preset.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 ---
 - launchApp
 - tapOn:

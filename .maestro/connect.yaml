@@ -1,4 +1,4 @@
-appId: nl.diversit.zwifthubcontrol
+appId: nl.diversit.quickgear
 ---
 - launchApp
 - assertVisible:

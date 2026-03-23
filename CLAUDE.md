@@ -11,10 +11,10 @@ You are working inside /Users/joostdenboer/Projects/diversit/zwifthub-control ON
 
 ## Project
 
-**ZwiftHub Control** — A standalone iPhone app (Expo/TypeScript) that controls the Zwift Hub indoor trainer resistance via BLE (Bluetooth FTMS protocol), so the user can run Apple Fitness+ without needing a cycling app.
+**Quick Gear** — A standalone iPhone app (Expo/TypeScript) that controls the Zwift Hub indoor trainer resistance via BLE (Bluetooth FTMS protocol), so the user can run Apple Fitness+ without needing a cycling app.
 
-Design spec: `docs/superpowers/specs/2026-03-20-zwifthub-control-design.md`
-Implementation plan: `docs/superpowers/plans/2026-03-20-zwifthub-control.md`
+Design spec: `docs/superpowers/specs/2026-03-20-quick-gear-design.md`
+Implementation plan: `docs/superpowers/plans/2026-03-20-quick-gear.md`
 
 ## Commands
 
