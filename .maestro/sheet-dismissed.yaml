@@ -1,4 +1,4 @@
-appId: nl.diversit.quickgear
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - assertVisible:

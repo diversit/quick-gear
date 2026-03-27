@@ -128,7 +128,7 @@ Replace `app.json`:
     "scheme": "quickgear",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "nl.diversit.quickgear",
+      "bundleIdentifier": "eu.diversit.quickgear",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
         "NSBluetoothPeripheralUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
@@ -1440,7 +1440,7 @@ EXPO_PUBLIC_USE_MOCK_BLE=true npx expo run:ios --simulator
 - [ ] **Step 3: Create `.maestro/connect.yaml`**
 
 ```yaml
-appId: nl.diversit.quickgear
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - assertVisible:
@@ -1454,7 +1454,7 @@ appId: nl.diversit.quickgear
 - [ ] **Step 4: Create `.maestro/select-preset.yaml`**
 
 ```yaml
-appId: nl.diversit.quickgear
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:
@@ -1470,7 +1470,7 @@ appId: nl.diversit.quickgear
 - [ ] **Step 5: Create `.maestro/disconnect.yaml`**
 
 ```yaml
-appId: nl.diversit.quickgear
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:
@@ -1486,7 +1486,7 @@ appId: nl.diversit.quickgear
 - [ ] **Step 6: Create `.maestro/open-settings.yaml`**
 
 ```yaml
-appId: nl.diversit.quickgear
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:
@@ -1506,7 +1506,7 @@ appId: nl.diversit.quickgear
 - [ ] **Step 7: Create `.maestro/edit-preset.yaml`**
 
 ```yaml
-appId: nl.diversit.quickgear
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:

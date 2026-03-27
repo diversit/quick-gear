@@ -13,11 +13,13 @@
     "scheme": "quickgear",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "nl.diversit.quickgear",
+      "bundleIdentifier": "eu.diversit.quickgear",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
         "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
-        "UIBackgroundModes": ["bluetooth-central"]
+        "UIBackgroundModes": [
+          "bluetooth-central"
+        ]
       }
     },
     "plugins": [
