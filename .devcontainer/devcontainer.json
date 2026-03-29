@@ -1,5 +1,5 @@
 {
-  "name": "ZwiftHub Control",
+  "name": "Quick Gear",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."

@@ -1,0 +1,6 @@
+appId: eu.diversit.quickgear
+---
+- launchApp
+- assertVisible:
+    text: "NIET VERBONDEN"
+- runFlow: .maestro/_connect.yaml

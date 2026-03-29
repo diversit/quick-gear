@@ -1,0 +1,23 @@
+name: Deploy to TestFlight
+
+on:
+  push:
+    branches:
+      - main
+  pull_request_labeled:
+    labels:
+      - testflight
+
+jobs:
+  build:
+    type: build
+    params:
+      platform: ios
+      profile: preview
+
+  submit:
+    type: submit
+    needs: [build]
+    params:
+      build_id: ${{ needs.build.outputs.build_id }}
+      profile: preview

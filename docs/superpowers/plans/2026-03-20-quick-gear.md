@@ -1,4 +1,4 @@
-# ZwiftHub Control — Implementation Plan
+# Quick Gear — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -65,6 +65,7 @@ zwifthub-control/
 ## Task 1: Project Initialisation
 
 **Files:**
+
 - Create: `package.json`, `app.json`, `tsconfig.json`, `babel.config.js` (via Expo init)
 - Modify: `app.json` (BLE permissions + expo-router)
 - Modify: `.gitignore`
@@ -77,6 +78,7 @@ npx create-expo-app@latest . --template blank-typescript
 ```
 
 When prompted about overwriting `.gitignore`, keep existing. If it errors on non-empty dir:
+
 ```bash
 npx create-expo-app@latest tmp-expo --template blank-typescript
 cp -r tmp-expo/. .
@@ -119,14 +121,14 @@ Replace `app.json`:
 ```json
 {
   "expo": {
-    "name": "ZwiftHub Control",
-    "slug": "zwifthub-control",
+    "name": "Quick Gear",
+    "slug": "quick-gear",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "zwifthub",
+    "scheme": "quickgear",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "nl.diversit.zwifthubcontrol",
+      "bundleIdentifier": "eu.diversit.quickgear",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
         "NSBluetoothPeripheralUsageDescription": "Deze app gebruikt Bluetooth om je Zwift Hub trainer te bedienen.",
@@ -176,6 +178,7 @@ Add to `package.json`:
 - [ ] **Step 5: Add .gitignore entries**
 
 Append to `.gitignore`:
+
 ```
 node_modules/
 .expo/
@@ -194,6 +197,7 @@ android/
 ```bash
 npm run typecheck
 ```
+
 Expected: no errors (or only "cannot find module" for files not yet created — fine at this stage).
 
 - [ ] **Step 7: Commit**
@@ -208,6 +212,7 @@ git commit -m "feat: initialise Expo project with all dependencies"
 ## Task 2: Prettier Configuration
 
 **Files:**
+
 - Create: `.prettierrc`
 - Create: `.prettierignore`
 
@@ -239,6 +244,7 @@ android/
 ```bash
 npm run format
 ```
+
 Expected: formats `app.json`, `package.json`, etc. — no errors.
 
 - [ ] **Step 4: Verify format check passes**
@@ -246,6 +252,7 @@ Expected: formats `app.json`, `package.json`, etc. — no errors.
 ```bash
 npm run format:check
 ```
+
 Expected: all files pass.
 
 - [ ] **Step 5: Commit**
@@ -260,6 +267,7 @@ git commit -m "chore: add Prettier configuration and scripts"
 ## Task 3: NativeWind Configuration
 
 **Files:**
+
 - Create: `tailwind.config.js`
 - Create: `global.css`
 - Create: `metro.config.js`
@@ -272,11 +280,7 @@ git commit -m "chore: add Prettier configuration and scripts"
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
-  content: [
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-  ],
+  content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {},
@@ -311,10 +315,7 @@ Replace the contents:
 module.exports = function (api) {
   api.cache(true);
   return {
-    presets: [
-      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
-      'nativewind/babel',
-    ],
+    presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
   };
 };
 ```
@@ -337,6 +338,7 @@ git commit -m "feat: configure NativeWind v4 with Tailwind CSS v3"
 ## Task 4: React Native Reusables Setup
 
 **Files:**
+
 - Create: `lib/utils.ts`
 - Create: `components/ui/switch.tsx`
 
@@ -359,6 +361,7 @@ This creates `components/ui/switch.tsx`.
 - [ ] **Step 3: Verify `lib/utils.ts` exists and contains `cn()`**
 
 The file should look like:
+
 ```typescript
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -377,6 +380,7 @@ npm run format:check
 ```
 
 If it fails (generated files don't match Prettier config), run:
+
 ```bash
 npm run format
 ```
@@ -393,6 +397,7 @@ git commit -m "feat: add React Native Reusables with Switch component"
 ## Task 5: Shared Types
 
 **Files:**
+
 - Create: `src/types.ts`
 
 - [ ] **Step 1: Create `src/types.ts`**
@@ -422,6 +427,7 @@ git commit -m "feat: add shared types"
 ## Task 6: i18n Setup
 
 **Files:**
+
 - Create: `src/i18n/nl.ts`
 - Create: `src/i18n/index.ts`
 
@@ -488,6 +494,7 @@ git commit -m "feat: add i18n with Dutch translations"
 ## Task 7: FTMS Encoding (TDD)
 
 **Files:**
+
 - Create: `__tests__/ble/ftms.test.ts`
 - Create: `src/ble/ftms.ts`
 
@@ -551,6 +558,7 @@ describe('buildPowerCommand', () => {
 ```bash
 npm test -- __tests__/ble/ftms.test.ts
 ```
+
 Expected: `Cannot find module '../../src/ble/ftms'`
 
 - [ ] **Step 3: Implement `src/ble/ftms.ts`**
@@ -581,6 +589,7 @@ export function buildPowerCommand(watts: number): Uint8Array {
 ```bash
 npm test -- __tests__/ble/ftms.test.ts
 ```
+
 Expected: 7 tests passing.
 
 - [ ] **Step 5: Commit**
@@ -595,6 +604,7 @@ git commit -m "feat: FTMS command encoding with unit tests"
 ## Task 8: Preset Storage (TDD)
 
 **Files:**
+
 - Create: `src/store/defaults.ts`
 - Create: `src/store/presets.ts`
 - Create: `__tests__/store/presets.test.ts`
@@ -650,10 +660,7 @@ describe('loadPresets', () => {
 describe('savePresets', () => {
   it('persists presets as JSON', async () => {
     await savePresets(DEFAULT_PRESETS);
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith(
-      'presets',
-      JSON.stringify(DEFAULT_PRESETS),
-    );
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('presets', JSON.stringify(DEFAULT_PRESETS));
   });
 });
 ```
@@ -663,6 +670,7 @@ describe('savePresets', () => {
 ```bash
 npm test -- __tests__/store/presets.test.ts
 ```
+
 Expected: `Cannot find module '../../src/store/presets'`
 
 - [ ] **Step 4: Implement `src/store/presets.ts`**
@@ -690,6 +698,7 @@ export async function savePresets(presets: Preset[]): Promise<void> {
 ```bash
 npm test -- __tests__/store/presets.test.ts
 ```
+
 Expected: 3 tests passing.
 
 - [ ] **Step 6: Commit**
@@ -704,6 +713,7 @@ git commit -m "feat: preset storage with AsyncStorage and unit tests"
 ## Task 9: BleService Interface, MockBleService, and Context
 
 **Files:**
+
 - Create: `src/ble/BleService.ts`
 - Create: `src/ble/MockBleService.ts`
 - Create: `src/ble/BleContext.tsx`
@@ -812,6 +822,7 @@ git commit -m "feat: BleService interface, MockBleService, and context provider"
 ## Task 10: App Navigation Skeleton
 
 **Files:**
+
 - Create: `app/_layout.tsx`
 - Create: `app/index.tsx` (stub)
 - Create: `app/settings/_layout.tsx`
@@ -910,6 +921,7 @@ export default function PresetDetailScreen() {
 ```bash
 EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start
 ```
+
 Open on simulator. Expected: dark screen showing "Home" with no red error overlay.
 
 - [ ] **Step 8: Commit**
@@ -924,6 +936,7 @@ git commit -m "feat: app navigation skeleton with BleProvider and i18n init"
 ## Task 11: Home Screen
 
 **Files:**
+
 - Modify: `app/index.tsx`
 
 - [ ] **Step 1: Implement the full Home screen**
@@ -1068,6 +1081,7 @@ EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start
 ```
 
 Expected:
+
 - "NIET VERBONDEN" in red, gear icon top-right
 - Large "Verbinden" button centred
 - Tap Verbinden → yellow "ZOEKEN..." → green "● VERBONDEN · Zwift Hub"
@@ -1087,6 +1101,7 @@ git commit -m "feat: home screen with NativeWind styling and preset buttons"
 ## Task 12: Settings List Screen
 
 **Files:**
+
 - Modify: `app/settings/index.tsx`
 
 - [ ] **Step 1: Implement Settings list screen**
@@ -1163,6 +1178,7 @@ git commit -m "feat: settings list screen with NativeWind styling"
 ## Task 13: Preset Detail Screen
 
 **Files:**
+
 - Modify: `app/settings/[id].tsx`
 
 - [ ] **Step 1: Implement Preset detail screen**
@@ -1292,6 +1308,7 @@ git commit -m "feat: preset detail screen with NativeWind and RN Reusables Switc
 ## Task 14: RealBleService
 
 **Files:**
+
 - Create: `src/ble/RealBleService.ts`
 
 - [ ] **Step 1: Create `src/ble/RealBleService.ts`**
@@ -1385,6 +1402,7 @@ export class RealBleService implements BleService {
 ```bash
 npm run typecheck
 ```
+
 Expected: no errors.
 
 - [ ] **Step 3: Commit**
@@ -1399,6 +1417,7 @@ git commit -m "feat: RealBleService using react-native-ble-plx and FTMS protocol
 ## Task 15: Maestro E2E Tests
 
 **Files:**
+
 - Create: `.maestro/connect.yaml`
 - Create: `.maestro/select-preset.yaml`
 - Create: `.maestro/disconnect.yaml`
@@ -1421,89 +1440,89 @@ EXPO_PUBLIC_USE_MOCK_BLE=true npx expo run:ios --simulator
 - [ ] **Step 3: Create `.maestro/connect.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - assertVisible:
-    text: "NIET VERBONDEN"
+    text: 'NIET VERBONDEN'
 - tapOn:
-    id: "connect-button"
+    id: 'connect-button'
 - assertVisible:
-    text: "VERBONDEN"
+    text: 'VERBONDEN'
 ```
 
 - [ ] **Step 4: Create `.maestro/select-preset.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:
-    id: "connect-button"
+    id: 'connect-button'
 - assertVisible:
-    text: "VERBONDEN"
+    text: 'VERBONDEN'
 - tapOn:
-    id: "preset-button-3"
+    id: 'preset-button-3'
 - assertVisible:
-    text: "Normaal"
+    text: 'Normaal'
 ```
 
 - [ ] **Step 5: Create `.maestro/disconnect.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:
-    id: "connect-button"
+    id: 'connect-button'
 - assertVisible:
-    text: "VERBONDEN"
+    text: 'VERBONDEN'
 - tapOn:
-    id: "force-disconnect-button"
+    id: 'force-disconnect-button'
 - assertVisible:
-    text: "NIET VERBONDEN"
+    text: 'NIET VERBONDEN'
 ```
 
 - [ ] **Step 6: Create `.maestro/open-settings.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:
-    id: "settings-button"
+    id: 'settings-button'
 - assertVisible:
-    text: "Instellingen"
+    text: 'Instellingen'
 - assertVisible:
-    id: "preset-row-1"
+    id: 'preset-row-1'
 - assertVisible:
-    id: "preset-row-5"
+    id: 'preset-row-5'
 - tapOn:
-    id: "back-button"
+    id: 'back-button'
 - assertVisible:
-    text: "NIET VERBONDEN"
+    text: 'NIET VERBONDEN'
 ```
 
 - [ ] **Step 7: Create `.maestro/edit-preset.yaml`**
 
 ```yaml
-appId: nl.diversit.zwifthubcontrol
+appId: eu.diversit.quickgear
 ---
 - launchApp
 - tapOn:
-    id: "settings-button"
+    id: 'settings-button'
 - tapOn:
-    id: "preset-row-1"
+    id: 'preset-row-1'
 - assertVisible:
-    id: "preset-name-input"
+    id: 'preset-name-input'
 - clearText:
-    id: "preset-name-input"
+    id: 'preset-name-input'
 - inputText:
-    text: "Super Easy"
+    text: 'Super Easy'
 - tapOn:
-    id: "detail-back-button"
+    id: 'detail-back-button'
 - assertVisible:
-    text: "Super Easy"
+    text: 'Super Easy'
 ```
 
 - [ ] **Step 8: Run the flows**
@@ -1574,12 +1593,12 @@ git commit -m "chore: finalise iOS build and verify all checks pass"
 
 ## Quick Reference
 
-| Command | Purpose |
-|---|---|
-| `npm test` | Run all unit tests (10 total) |
-| `npm run typecheck` | TypeScript type check |
-| `npm run format` | Auto-format all files |
-| `npm run format:check` | Check formatting (CI) |
-| `maestro test .maestro/` | Run all e2e flows |
-| `EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start` | Dev server with mock BLE |
-| `npx expo run:ios --device` | Build + install on iPhone |
+| Command                                        | Purpose                       |
+| ---------------------------------------------- | ----------------------------- |
+| `npm test`                                     | Run all unit tests (10 total) |
+| `npm run typecheck`                            | TypeScript type check         |
+| `npm run format`                               | Auto-format all files         |
+| `npm run format:check`                         | Check formatting (CI)         |
+| `maestro test .maestro/`                       | Run all e2e flows             |
+| `EXPO_PUBLIC_USE_MOCK_BLE=true npx expo start` | Dev server with mock BLE      |
+| `npx expo run:ios --device`                    | Build + install on iPhone     |

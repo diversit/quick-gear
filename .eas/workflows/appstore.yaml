@@ -1,0 +1,20 @@
+name: Deploy to App Store
+
+on:
+  push:
+    tags:
+      - v*
+
+jobs:
+  build:
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  submit:
+    type: submit
+    needs: [build]
+    params:
+      build_id: ${{ needs.build.outputs.build_id }}
+      profile: production

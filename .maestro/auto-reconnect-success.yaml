@@ -1,0 +1,13 @@
+appId: eu.diversit.quickgear
+---
+# Step 1: Connect normally so lastDevice is saved to AsyncStorage
+- launchApp:
+    clearState: true
+- runFlow: .maestro/_connect.yaml
+# Step 2: Re-launch WITHOUT clearState so AsyncStorage persists
+- stopApp
+- launchApp
+- assertNotVisible:
+    id: "device-picker-sheet"
+- assertVisible:
+    text: "VERBONDEN"

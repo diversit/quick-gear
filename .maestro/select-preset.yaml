@@ -1,0 +1,12 @@
+appId: eu.diversit.quickgear
+---
+- launchApp
+- runFlow: .maestro/_connect.yaml
+- assertVisible:
+    id: "preset-button-3"
+- tapOn:
+    id: "preset-button-3"
+- assertVisible:
+    id: "preset-button-3"
+- assertNotVisible:
+    id: "connect-button"

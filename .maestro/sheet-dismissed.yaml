@@ -1,0 +1,15 @@
+appId: eu.diversit.quickgear
+---
+- launchApp
+- assertVisible:
+    text: "NIET VERBONDEN"
+- tapOn:
+    id: "connect-button"
+- assertVisible:
+    id: "device-picker-sheet"
+- tapOn:
+    id: "device-picker-backdrop"
+- assertNotVisible:
+    id: "device-picker-sheet"
+- assertVisible:
+    text: "NIET VERBONDEN"

@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Quick Gear",
+    "slug": "quick-gear",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#323031"
+    },
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "quickgear",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "eu.diversit.quickgear",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
+        "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
+        "UIBackgroundModes": [
+          "bluetooth-central"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "./plugins/withLocalizedPermissions",
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": [
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "This app uses Bluetooth to control your Zwift Hub trainer."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "e9a0735d-5240-47a8-92e2-ed25dcd06cc3"
+      }
+    },
+    "owner": "diversit"
+  }
+}

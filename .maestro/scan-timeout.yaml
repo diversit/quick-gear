@@ -1,0 +1,13 @@
+appId: eu.diversit.quickgear
+env:
+  EXPO_PUBLIC_MOCK_NO_DEVICES: "true"
+---
+- launchApp:
+    arguments:
+      EXPO_PUBLIC_MOCK_NO_DEVICES: "true"
+- tapOn:
+    id: "connect-button"
+- assertVisible:
+    id: "device-picker-sheet"
+- assertVisible:
+    id: "retry-scan-button"

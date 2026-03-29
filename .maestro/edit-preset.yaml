@@ -1,0 +1,17 @@
+appId: eu.diversit.quickgear
+---
+- launchApp
+- tapOn:
+    id: "settings-button"
+- tapOn:
+    id: "preset-row-1"
+- assertVisible:
+    id: "preset-name-input"
+- clearText:
+    id: "preset-name-input"
+- inputText:
+    text: "Super Easy"
+- tapOn:
+    id: "detail-back-button"
+- assertVisible:
+    text: "Super Easy"

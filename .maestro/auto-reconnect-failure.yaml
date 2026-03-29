@@ -1,0 +1,15 @@
+appId: eu.diversit.quickgear
+---
+# Step 1: Connect normally so lastDevice is saved
+- launchApp:
+    clearState: true
+- runFlow: .maestro/_connect.yaml
+# Step 2: Re-launch with connect failure enabled, state preserved
+- stopApp
+- launchApp:
+    arguments:
+      EXPO_PUBLIC_MOCK_CONNECT_FAIL: "true"
+- assertVisible:
+    id: "reconnect-error-banner"
+- assertVisible:
+    id: "device-picker-sheet"

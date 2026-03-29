@@ -1,0 +1,8 @@
+appId: eu.diversit.quickgear
+---
+- launchApp
+- runFlow: .maestro/_connect.yaml
+- tapOn:
+    id: "force-disconnect-button"
+- assertVisible:
+    text: "NIET VERBONDEN"
