@@ -68,6 +68,26 @@ npm run format:check   # Check formatting (CI)
 maestro test .maestro/ # E2E tests (requires simulator build with mock BLE)
 ```
 
+## Workflows
+
+When creating a pull request, a Github workflow is started to run all tests.
+
+To deploy the app, 2 EAS workflows exist.
+- testflight : run when PR is merged with main OR when the PR is labeled with `testflight`.
+- appstore : run when a release is made in Github where the release name **must** start with a 'v'.
+
+Setup and run build with EAS CLI first to gather credentials and link the project to EAS.
+
+```bash
+npx eas-cli@latest build --platform ios
+```
+
+Run a workflow from cli
+
+```bash
+npx eas-cli@latest workflow:run testflight.yml
+```
+
 ### Architecture
 
 - **BLE layer** — `src/ble/BleService.ts` defines the interface. `RealBleService` uses `react-native-ble-plx`; `MockBleService` is an in-memory mock for tests.
