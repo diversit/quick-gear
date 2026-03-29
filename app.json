@@ -19,7 +19,8 @@
         "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
         "UIBackgroundModes": [
           "bluetooth-central"
-        ]
+        ],
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "plugins": [
@@ -29,13 +30,22 @@
         "react-native-ble-plx",
         {
           "isBackgroundEnabled": true,
-          "modes": ["central"],
+          "modes": [
+            "central"
+          ],
           "bluetoothAlwaysPermission": "This app uses Bluetooth to control your Zwift Hub trainer."
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "e9a0735d-5240-47a8-92e2-ed25dcd06cc3"
+      }
+    },
+    "owner": "diversit"
   }
 }
