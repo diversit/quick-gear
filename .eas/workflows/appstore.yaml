@@ -3,7 +3,7 @@ name: Deploy to App Store
 on:
   push:
     tags:
-      - 'v*'
+      - v*
 
 jobs:
   build:
@@ -14,7 +14,7 @@ jobs:
 
   submit:
     type: submit
-    needs: build
+    needs: [build]
     params:
       build_id: ${{ needs.build.outputs.build_id }}
       profile: production
