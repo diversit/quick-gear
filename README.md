@@ -10,6 +10,13 @@ Compatible with:
 
 - iPhone 6s or later, running **iOS 15.1 or higher**
 
+
+> Android Support:
+> 
+> I have no Android devices to test this app on. If anyone can test this app on Android and provide feedback, via an 'Issue' on this project, I am more than happy to apply any fixes and publish the app when no issues exist.
+
+
+
 ## Features
 
 - **5 preset buttons** — one tap sets the trainer to a predefined resistance level or wattage target.
