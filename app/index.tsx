@@ -3,6 +3,7 @@ import { Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import { useFtms } from '../src/ble/BleContext';
 import { loadPresets, PRESET_TRANSLATION_KEYS } from '../src/store/presets';
 import { loadLastDevice, saveLastDevice } from '../src/store/device';
@@ -182,7 +183,7 @@ export default function HomeScreen() {
             accessibilityLabel={t('settings.title')}
             testID="settings-button"
           >
-            <Text className="text-2xl">⚙️</Text>
+            <Ionicons name="settings-outline" size={24} color="#94a3b8" />
           </TouchableOpacity>
         </View>
       </View>
