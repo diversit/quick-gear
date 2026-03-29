@@ -92,7 +92,7 @@ npx eas-cli@latest build --platform ios
 Run a workflow from cli
 
 ```bash
-npx eas-cli@latest workflow:run testflight.yml
+npx eas-cli@latest workflow:run testflight.yaml
 ```
 
 ### Architecture
