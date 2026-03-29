@@ -9,6 +9,7 @@ export class MockFtmsService implements IFtmsService {
   private state: ConnectionState = 'disconnected';
   private scanning = false;
   private connectFailure: boolean;
+  private bikeDataInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
     this.connectFailure = process.env.EXPO_PUBLIC_MOCK_CONNECT_FAIL === 'true';
@@ -72,9 +73,18 @@ export class MockFtmsService implements IFtmsService {
 
     this.simulateConnectionState('connected');
     this.deviceFeaturesListeners.forEach((cb) => cb({ supportsRpm: true, supportsWatts: true }));
+
+    // Start broadcasting mock bike data (85 RPM, 180W)
+    this.bikeDataInterval = setInterval(() => {
+      this.bikeDataListeners.forEach((cb) => cb({ rpm: 85, watts: 180 }));
+    }, 1000);
   }
 
   async disconnect(): Promise<void> {
+    if (this.bikeDataInterval) {
+      clearInterval(this.bikeDataInterval);
+      this.bikeDataInterval = null;
+    }
     this.simulateConnectionState('disconnected');
   }
 
