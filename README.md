@@ -54,6 +54,17 @@ The first build takes ~5 minutes. The app is automatically installed and launche
 
 > The app requires Bluetooth permission. Grant it when prompted on first launch.
 
+### Stale simulator install (worktrees)
+
+When working in a git worktree, the iOS simulator may keep launching a previously installed version of the app (from a different branch) instead of the new build. Both builds share the same bundle ID, so Expo doesn't always force-reinstall.
+
+Fix: uninstall the old app first, then rebuild:
+
+```bash
+npm run ios:fresh
+# equivalent to: xcrun simctl uninstall booted eu.diversit.quickgear && npx expo run:ios
+```
+
 ### Development without a physical trainer
 
 Start a dev server with a simulated BLE connection:
