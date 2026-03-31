@@ -36,8 +36,10 @@ const nl = {
     sections: {
       buttons: 'Configureer Buttons',
       other: 'Overig',
+      version: 'Versie',
     },
     debugging: 'Debug logging',
+    appVersion: 'Versie {{version}} (Build: {{build}})',
   },
   presets: {
     defaults: {

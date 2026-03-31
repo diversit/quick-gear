@@ -36,8 +36,10 @@ const en = {
     sections: {
       buttons: 'Configure Buttons',
       other: 'Other',
+      version: 'Version',
     },
     debugging: 'Debug logging',
+    appVersion: 'Version {{version}} (Build: {{build}})',
   },
   presets: {
     defaults: {
