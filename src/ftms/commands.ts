@@ -44,7 +44,10 @@ export function buildPowerCommand(watts: number): Uint8Array {
  *   bit 5: Resistance Level (2 bytes)
  *   bit 6: Instantaneous Power (2 bytes, sint16 watts)
  */
-export function parseIndoorBikeData(data: Uint8Array): { rpm: number | null; watts: number | null } {
+export function parseIndoorBikeData(data: Uint8Array): {
+  rpm: number | null;
+  watts: number | null;
+} {
   if (data.length < 2) return { rpm: null, watts: null };
 
   const flags = data[0] | (data[1] << 8);

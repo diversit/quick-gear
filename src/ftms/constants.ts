@@ -8,11 +8,11 @@ export const SUPPORTED_RESISTANCE_RANGE_UUID = '00002ad6-0000-1000-8000-00805f9b
 
 // Fitness Machine Feature (0x2ACC) bit positions
 // Fitness Machine Features field (bytes 0-3): supported data types
-export const FEATURE_BIT_CADENCE = 1;   // Bit 1: Instantaneous Cadence (RPM)
-export const FEATURE_BIT_POWER = 14;    // Bit 14: Power Measurement (Watts)
+export const FEATURE_BIT_CADENCE = 1; // Bit 1: Instantaneous Cadence (RPM)
+export const FEATURE_BIT_POWER = 14; // Bit 14: Power Measurement (Watts)
 // Target Setting Features field (bytes 4-7): remotely settable parameters
-export const TARGET_BIT_POWER = 3;      // Bit 3: Targeted Power (Watt control)
-export const TARGET_BIT_CADENCE = 16;   // Bit 16: Targeted Cadence
+export const TARGET_BIT_POWER = 3; // Bit 3: Targeted Power (Watt control)
+export const TARGET_BIT_CADENCE = 16; // Bit 16: Targeted Cadence
 export const FITNESS_MACHINE_FEATURE_LENGTH = 8; // 2x UINT32 LE
 
 // Control Point opcodes (sent by client)
