@@ -4,8 +4,7 @@ const path = require('path');
 
 const LOCALIZATIONS = {
   en: {
-    NSBluetoothAlwaysUsageDescription:
-      'This app uses Bluetooth to control your Zwift Hub trainer.',
+    NSBluetoothAlwaysUsageDescription: 'This app uses Bluetooth to control your Zwift Hub trainer.',
     NSBluetoothPeripheralUsageDescription:
       'This app uses Bluetooth to control your Zwift Hub trainer.',
   },

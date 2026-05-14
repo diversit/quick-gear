@@ -8,6 +8,7 @@
 Quick Gear is ready for App Store publication. Currently, releasing to TestFlight and App Store requires manual work outside of git — no automated pipeline exists.
 
 **Goal:** Automate the path from code to App Store:
+
 - Every merge to `main` → auto-build and push to TestFlight
 - Every GitHub release → auto-build and submit for App Store review
 
@@ -17,13 +18,13 @@ Quick Gear is ready for App Store publication. Currently, releasing to TestFligh
 
 ### Tech Stack
 
-| Component | Choice | Reason |
-|-----------|--------|--------|
-| Build system | EAS (Expo Application Services) | Native Expo managed workflow tooling, free tier sufficient for personal app |
-| Build & deploy CI/CD | EAS Workflows | Native Expo integration — no token setup, tighter EAS Build/Submit coupling |
-| Test CI/CD | GitHub Actions | Lightweight test runner for branches/PRs, no EAS involved |
-| Submission | EAS Submit | Handles TestFlight and App Store submission via API |
-| Version control | Git tags (GitHub releases) | Semantic versioning tied to git history |
+| Component            | Choice                          | Reason                                                                      |
+| -------------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| Build system         | EAS (Expo Application Services) | Native Expo managed workflow tooling, free tier sufficient for personal app |
+| Build & deploy CI/CD | EAS Workflows                   | Native Expo integration — no token setup, tighter EAS Build/Submit coupling |
+| Test CI/CD           | GitHub Actions                  | Lightweight test runner for branches/PRs, no EAS involved                   |
+| Submission           | EAS Submit                      | Handles TestFlight and App Store submission via API                         |
+| Version control      | Git tags (GitHub releases)      | Semantic versioning tied to git history                                     |
 
 ### EAS Configuration
 
@@ -31,12 +32,13 @@ Quick Gear is ready for App Store publication. Currently, releasing to TestFligh
 
 Two build profiles:
 
-| Profile | Purpose | Build type | Submission |
-|---------|---------|-----------|-----------|
-| `preview` | TestFlight builds | Simulator build (IPA) | TestFlight |
+| Profile      | Purpose              | Build type                      | Submission       |
+| ------------ | -------------------- | ------------------------------- | ---------------- |
+| `preview`    | TestFlight builds    | Simulator build (IPA)           | TestFlight       |
 | `production` | App Store submission | Archive with production signing | App Store review |
 
 Both profiles:
+
 - iOS only (Android not supported)
 - Auto-sign using App Store Connect API key (configured once via `eas credentials`, stored in EAS credential store)
 - Same version/build number (sourced from git tag during release)
@@ -52,6 +54,7 @@ Both profiles:
 **Rationale:** Tests run on feature branches and PRs. By the time code merges to `main`, tests have already passed — no need to re-run in the EAS Workflows.
 
 **Jobs:**
+
 1. `test`:
    - Check out code
    - Install dependencies (`npm ci`)
@@ -71,6 +74,7 @@ EAS Workflows run natively on EAS infrastructure — no `EAS_TOKEN` needed, auth
 **Trigger:** Push to `main` branch
 
 **Jobs:**
+
 1. `build`:
    - `type: build`
    - `platform: ios`
@@ -87,6 +91,7 @@ EAS Workflows run natively on EAS infrastructure — no `EAS_TOKEN` needed, auth
 **Note on GitHub Releases:** Creating a GitHub Release always pushes a git tag. EAS Workflows trigger on `on: push: tags: ['v*']`, so GitHub Release creation is the correct release mechanism — no separate tag push needed.
 
 **Jobs:**
+
 1. `build`:
    - `type: build`
    - `platform: ios`
@@ -169,6 +174,7 @@ eas credentials --platform ios
 ```
 
 During the flow:
+
 - Select **"App Store Connect: Manage your API Key"**
 - Select **"Set up your project to use an API Key for EAS Submit"**
 - If you don't have a key yet: create one at [appstoreconnect.apple.com → Users and Access → Integrations → App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api) with "App Manager" role
@@ -178,6 +184,7 @@ EAS uploads and stores the key in its credential store. The key ID and issuer ID
 ### 3. App Store Connect App
 
 Must already exist (no automation for app creation — one-time manual setup in Apple portal):
+
 - Bundle ID: `eu.diversit.quickgear` (or equivalent)
 - App name, icon, description, etc.
 - Privacy policy URL
@@ -199,19 +206,23 @@ Must already exist (no automation for app creation — one-time manual setup in 
 ## Testing
 
 ### Unit Tests (Jest)
+
 - Run in GitHub Actions on every branch push and PR
 - Must pass before merging to `main` (enforced via branch protection rule)
 - Command: `npm test`
 
 ### Type Checking (TypeScript)
+
 - Run in GitHub Actions alongside unit tests (same job)
 - Command: `npm run typecheck`
 
 ### Manual TestFlight Testing
+
 - After workflow pushes to TestFlight, user manually tests on physical iPhone
 - No automated e2e in CI/CD (Maestro runs locally only)
 
 ### App Store Submission
+
 - No automated testing post-submission
 - Apple's review process is the final gate
 

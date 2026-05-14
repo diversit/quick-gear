@@ -14,12 +14,11 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "eu.diversit.quickgear",
+      "appleTeamId": "YWP77VLZYX",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
         "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to control your Zwift Hub trainer.",
-        "UIBackgroundModes": [
-          "bluetooth-central"
-        ],
+        "UIBackgroundModes": ["bluetooth-central"],
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -30,9 +29,7 @@
         "react-native-ble-plx",
         {
           "isBackgroundEnabled": true,
-          "modes": [
-            "central"
-          ],
+          "modes": ["central"],
           "bluetoothAlwaysPermission": "This app uses Bluetooth to control your Zwift Hub trainer."
         }
       ]

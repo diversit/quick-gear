@@ -281,5 +281,4 @@ export class FtmsService implements IFtmsService {
       this.emitLog(makeEntry('·', message));
     }
   }
-
 }

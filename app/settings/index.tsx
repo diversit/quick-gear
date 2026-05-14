@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -132,10 +132,12 @@ export default function SettingsScreen() {
 
         {/* Section: Version */}
         <View className="gap-2">
-          {sectionHeader(t('settings.appVersion', {
-            version: Constants.expoConfig?.version ?? '—',
-            build: Constants.expoConfig?.ios?.buildNumber ?? '—',
-          }))}
+          {sectionHeader(
+            t('settings.appVersion', {
+              version: Application.nativeApplicationVersion ?? '—',
+              build: Application.nativeBuildVersion ?? '—',
+            }),
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
