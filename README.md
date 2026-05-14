@@ -10,12 +10,9 @@ Compatible with:
 
 - iPhone 6s or later, running **iOS 15.1 or higher**
 
-
 > Android Support:
-> 
+>
 > I have no Android devices to test this app on. If anyone can test this app on Android and provide feedback, via an 'Issue' on this project, I am more than happy to apply any fixes and publish the app when no issues exist.
-
-
 
 ## Features
 
@@ -47,12 +44,14 @@ npm install
 Connect your iPhone via USB, trust the computer when prompted, then run:
 
 ```bash
-npx expo run:ios --device
+npx expo run:ios --device [--no-build-cache]
 ```
 
 The first build takes ~5 minutes. The app is automatically installed and launched on your iPhone.
 
 > The app requires Bluetooth permission. Grant it when prompted on first launch.
+
+> When need to clean the ios build, run `npx expo prebuild --platform ios --clean`.
 
 ### Stale simulator install (worktrees)
 
@@ -91,6 +90,7 @@ maestro test .maestro/ # E2E tests (requires simulator build with mock BLE)
 When creating a pull request, a Github workflow is started to run all tests.
 
 To deploy the app, 2 EAS workflows exist.
+
 - testflight : run when PR is merged with main OR when the PR is labeled with `testflight`.
 - appstore : run when a release is made in Github where the release name **must** start with a 'v'.
 
